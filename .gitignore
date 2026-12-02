@@ -1,0 +1,29 @@
+# Flutter / Dart
+.dart_tool/
+.packages
+.pub-cache/
+.pub/
+build/
+.flutter-plugins
+.flutter-plugins-dependencies
+pubspec.lock
+
+# IDE
+.idea/
+.vscode/
+*.iml
+*.iws
+
+# 平台构建产物
+android/.gradle
+android/local.properties
+ios/Pods/
+ios/.symlinks/
+
+# 系统
+.DS_Store
+Thumbs.db
+
+# 本地覆盖
+*.local.dart
+.env

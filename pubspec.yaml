@@ -1,0 +1,29 @@
+name: kaiwu_lab
+description: 开物实验室 —— 面向中学生的免费虚拟实验室（物理 / 化学 / 生物 / 科技），全部功能永久免费。
+publish_to: "none"
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.14.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  material_ui: ^1.12.0
+  provider: ^6.1.5+1
+  shared_preferences: ^2.5.6
+  path_provider: ^2.1.5
+  collection: ^1.19.0
+  http: ^1.6.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+  fonts:
+    - family: KaiwuSans
+      fonts:
+        - asset: assets/fonts/KaiwuSans.ttf
