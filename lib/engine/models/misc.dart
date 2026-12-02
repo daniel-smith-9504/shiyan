@@ -145,7 +145,7 @@ class DensityModel extends SimModel {
       numbers: {'rho': rho, 'v': _v, 'm': _m},
       texts: {
         'formula': 'ρ = m / V',
-        'conclusion': '该液体的密度为 ${Num.f(rho, digits: 3)} g/cm³',
+        'conclusion': '该液体的密度为 ${Num.f(rho, digits: 3)} g/cm3',
         'law': '密度是物质的一种特性，与质量和体积的大小无关',
       },
     );
@@ -168,7 +168,7 @@ class DensityModel extends SimModel {
     }
     LabPaint.readout(canvas, '质量 m', '${Num.f(_m, digits: 1)} g',
         at: Offset(size.width * 0.04, size.height * 0.08), accent: AppColors.warning);
-    LabPaint.readout(canvas, '密度 ρ', '${Num.f(_m / _v, digits: 3)} g/cm³',
+    LabPaint.readout(canvas, '密度 ρ', '${Num.f(_m / _v, digits: 3)} g/cm3',
         at: Offset(size.width * 0.04, size.height * 0.24), accent: AppColors.primary);
   }
 
@@ -180,7 +180,7 @@ class DensityModel extends SimModel {
 class BuoyancyModel extends SimModel {
   double _v = 100;
   double _m = 80;
-  double _rho = 1000;
+  final double _rho = 1000;
   bool _inWater = false;
 
   @override
@@ -191,7 +191,7 @@ class BuoyancyModel extends SimModel {
           min: 20,
           max: 500,
           value: _v,
-          unit: 'cm³',
+          unit: 'cm3',
           step: 5,
         ),
         SimControl(
@@ -369,7 +369,16 @@ class SensorModel extends SimModel {
     LabPaint.circle(canvas, Offset(rx, floorY - 52), 5,
         color: _alarm ? AppColors.danger : AppColors.textFaint, fill: _alarm);
     if (_alarm) {
-      LabPaint.label(canvas, '⚠ 警报', Offset(rx + 14, floorY - 52),
+      // 警示三角（字体缺少 ⚠ 字形，直接绘制）
+      final t = Path()
+        ..moveTo(rx + 20, floorY - 62)
+        ..lineTo(rx + 31, floorY - 43)
+        ..lineTo(rx + 9, floorY - 43)
+        ..close();
+      canvas.drawPath(t, Paint()..color = AppColors.danger);
+      LabPaint.label(canvas, '!', Offset(rx + 20, floorY - 50),
+          color: AppColors.bg, size: 11, center: true, weight: FontWeight.w700);
+      LabPaint.label(canvas, '警报', Offset(rx + 38, floorY - 52),
           color: AppColors.danger, size: 12, left: true);
     }
     LabPaint.readout(canvas, '探测距离', '${Num.f(_distance, digits: 0)} cm',

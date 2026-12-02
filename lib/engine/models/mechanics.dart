@@ -189,10 +189,11 @@ class PendulumModel extends SimModel {
 class SpringModel extends SimModel {
   double _mass = 0.5;
   double _k = 20;
-  double _x = 0;
+  double _x = 0.06;
   double _v = 0;
   double _amplitude = 0;
   double _time = 0;
+  bool _released = true;
   final List<SeriesPoint> _history = [];
 
   @override
@@ -215,6 +216,15 @@ class SpringModel extends SimModel {
           unit: 'N/m',
           step: 1,
         ),
+        SimControl(
+          key: 'amplitude',
+          label: '初始振幅 A',
+          min: 0.01,
+          max: 0.15,
+          value: 0.06,
+          unit: 'm',
+          step: 0.005,
+        ),
       ];
 
   @override
@@ -224,11 +234,34 @@ class SpringModel extends SimModel {
         _mass = value;
       case 'k':
         _k = value;
+      case 'amplitude':
+        _x = value;
+        _v = 0;
+        _released = true;
+        _amplitude = 0;
+        _history.clear();
     }
   }
 
   @override
+  List<SimAction> get actions => [
+        SimAction(
+          label: '释放振子',
+          icon: Icons.play_arrow_rounded,
+          primary: true,
+          run: () {
+            _x = 0.06;
+            _v = 0;
+            _released = true;
+            _amplitude = 0;
+            _history.clear();
+          },
+        ),
+      ];
+
+  @override
   void step(double dt) {
+    if (!_released) return;
     final h = math.min(dt, 0.01);
     final a = -_k * _x / _mass;
     _v += a * h;
@@ -264,15 +297,25 @@ class SpringModel extends SimModel {
   void paint(Canvas canvas, Size size) {
     LabPaint.panel(canvas, size);
     final baseY = size.height * 0.2;
-    final scale = size.height * 0.5;
-    final px = size.width * 0.5 + _x * scale * 60;
+    final wallX = size.width * 0.14;
+    final restX = size.width * 0.5;
+    // 位移比例：0.15 m 对应 120 px
+    const pxPerMeter = 800.0;
+    final px = restX + _x * pxPerMeter;
+    // 固定端（墙面）
+    LabPaint.line(canvas, Offset(wallX - 10, baseY - 34), Offset(wallX - 10, baseY + 34),
+        color: AppColors.chartAxis, width: 5);
+    for (var i = 0; i < 4; i++) {
+      LabPaint.line(canvas, Offset(wallX - 10, baseY - 30 + i * 20),
+          Offset(wallX - 24, baseY - 38 + i * 20), color: AppColors.chartAxis, width: 2);
+    }
     // 弹簧
     final coils = 12;
-    final path = Path()..moveTo(size.width * 0.16, baseY);
+    final path = Path()..moveTo(wallX - 10, baseY);
     final endX = px - 22;
     for (var i = 1; i < coils * 2; i++) {
       final t = i / (coils * 2);
-      final x = size.width * 0.16 + (endX - size.width * 0.16) * t;
+      final x = wallX - 10 + (endX - wallX + 10) * t;
       final y = baseY + (i.isOdd ? 14 : -14);
       path.lineTo(x, y);
     }
@@ -284,18 +327,24 @@ class SpringModel extends SimModel {
         ..style = PaintingStyle.stroke
         ..strokeWidth = 1.8,
     );
-    // 水平参考线
-    LabPaint.dashed(canvas,
-        Offset(size.width * 0.16, baseY), Offset(size.width * 0.88, baseY),
-        color: AppColors.chartAxis);
+    // 平衡位置参考线
+    LabPaint.dashed(canvas, Offset(wallX, baseY),
+        Offset(size.width * 0.86, baseY), color: AppColors.chartAxis);
+    LabPaint.label(canvas, '平衡位置', Offset(size.width * 0.86, baseY - 10),
+        color: AppColors.textFaint, size: 10, right: true);
     // 振子
     LabPaint.circle(canvas, Offset(px, baseY), 14,
         color: AppColors.primary, fill: true);
-    LabPaint.arrow(canvas, Offset(px, baseY), Offset(px + _v * 8, baseY),
-        color: AppColors.warning, width: 2);
+    // 速度方向
+    if (_v.abs() > 0.005) {
+      LabPaint.arrow(canvas, Offset(px, baseY), Offset(px + _v * 120, baseY),
+          color: AppColors.warning, width: 2);
+    }
+    LabPaint.label(canvas, 'x = ${Num.f(_x * 100, digits: 1)} cm',
+        Offset(px, baseY + 34), color: AppColors.textDim, size: 11, center: true);
     // 图像
     final chart = Rect.fromLTWH(
-        size.width * 0.12, size.height * 0.42, size.width * 0.76, size.height * 0.46);
+        size.width * 0.12, size.height * 0.44, size.width * 0.76, size.height * 0.44);
     LabPaint.axes(canvas, chart, xLabel: 't / s', yLabel: 'x / m');
     if (_history.length > 1) {
       final tMax = math.max(1.0, _history.last.x);
@@ -320,7 +369,7 @@ class ProjectileModel extends SimModel {
   double _height = 20;
   double _angle = 0;
   double _t = 0;
-  double _g = 9.8;
+  final double _g = 9.8;
   bool _launched = false;
   final List<SeriesPoint> _trail = [];
 
@@ -414,7 +463,7 @@ class ProjectileModel extends SimModel {
         'maxHeight': _height + _speed * _speed * math.sin(a) * math.sin(a) / (2 * _g),
       },
       texts: {
-        'formula': 'x = v₀cosθ·t，y = v₀sinθ·t − ½gt²',
+        'formula': 'x = v0 cosθ·t，y = v0 sinθ·t − ½gt²',
         'law': '平抛运动在水平方向做匀速直线运动，在竖直方向做自由落体运动',
         'conclusion': _launched
             ? '正在飞行，t = ${Num.f(_t, digits: 2)} s'
@@ -457,7 +506,7 @@ class ProjectileModel extends SimModel {
       LabPaint.arrow(canvas, Offset(bx, by),
           Offset(bx, by + 22), color: AppColors.danger, width: 2);
     }
-    LabPaint.label(canvas, 'v₀ = ${Num.f(_speed, digits: 0)} m/s', origin + const Offset(8, -10),
+    LabPaint.label(canvas, 'v0 = ${Num.f(_speed, digits: 0)} m/s', origin + const Offset(8, -10),
         color: AppColors.textDim, size: 11, left: true);
     LabPaint.readout(canvas, '水平位移 x', '${Num.f(_x(), digits: 2)} m',
         at: Offset(size.width * 0.62, size.height * 0.06), accent: AppColors.info);

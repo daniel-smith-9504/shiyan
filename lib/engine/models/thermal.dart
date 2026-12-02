@@ -122,8 +122,8 @@ class SpecificHeatModel extends SimModel {
       texts: {
         'formula': 'Q = cmΔt，Δt = Q/(cm)',
         'conclusion': _heating
-            ? '$_liquidName 已升温到 ${Num.f(_temp, digits: 1)} ℃，继续加热观察'
-            : '升温到 60 ℃ 需要 ${Num.f(tTo60, digits: 1)} s（按当前条件）',
+            ? '$_liquidName 已升温到 ${Num.f(_temp, digits: 1)} °C，继续加热观察'
+            : '升温到 60 °C 需要 ${Num.f(tTo60, digits: 1)} s（按当前条件）',
         'law': '相同质量、吸收相同热量时，比热容小的物质升温快',
       },
       series: _series,
@@ -136,13 +136,13 @@ class SpecificHeatModel extends SimModel {
     final color = _substance == 'water' ? AppColors.info : AppColors.warning;
     // 烧杯
     final beaker = Rect.fromLTWH(
-        size.width * 0.28, size.height * 0.2, size.width * 0.24, size.height * 0.5);
+        size.width * 0.12, size.height * 0.2, size.width * 0.2, size.height * 0.5);
     final fill = ((_temp - 20) / 60).clamp(0.0, 1.0);
-    LabPaint.beaker(canvas, beaker, fillRatio: fill * 0.7, liquid: color);
+    LabPaint.beaker(canvas, beaker, fillRatio: 0.2 + fill * 0.6, liquid: color);
     LabPaint.label(canvas, _liquidName, beaker.center + const Offset(0, 40),
         color: color, size: 13, center: true, weight: FontWeight.w600);
     // 温度计
-    final tx = beaker.right + 26;
+    final tx = beaker.right + 30;
     LabPaint.line(canvas, Offset(tx, beaker.top - 18), Offset(tx, beaker.bottom),
         color: AppColors.textDim, width: 3);
     final mercuryTop = beaker.bottom - ((_temp - 10) / 90).clamp(0.0, 1.0) * (beaker.height + 18);
@@ -150,12 +150,12 @@ class SpecificHeatModel extends SimModel {
         color: AppColors.danger, width: 3);
     LabPaint.circle(canvas, Offset(tx, beaker.bottom), 5,
         color: AppColors.danger, fill: true);
-    LabPaint.label(canvas, '${Num.f(_temp, digits: 1)} ℃', Offset(tx + 10, mercuryTop),
+    LabPaint.label(canvas, '${Num.f(_temp, digits: 1)} °C', Offset(tx + 10, mercuryTop),
         color: AppColors.text, size: 12, left: true);
     // 温度曲线
     final chart = Rect.fromLTWH(
-        size.width * 0.58, size.height * 0.2, size.width * 0.36, size.height * 0.44);
-    LabPaint.axes(canvas, chart, xLabel: 't / s', yLabel: 'T / ℃');
+        size.width * 0.46, size.height * 0.2, size.width * 0.44, size.height * 0.44);
+    LabPaint.axes(canvas, chart, xLabel: 't / s', yLabel: 'T / °C');
     if (_series.length > 1) {
       final tMax = math.max(1.0, _series.last.x);
       final pts = _series
@@ -166,8 +166,10 @@ class SpecificHeatModel extends SimModel {
           .toList();
       LabPaint.polyline(canvas, pts, color: color, width: 2);
     }
-    LabPaint.readout(canvas, '比热容 c', '${Num.f(_c / 1000, digits: 2)}×10³ J/(kg·℃)',
-        at: Offset(size.width * 0.03, size.height * 0.06), accent: color);
+    LabPaint.readout(canvas, '比热容 c', '${Num.f(_c / 1000, digits: 2)} kJ/(kg·°C)',
+        at: Offset(size.width * 0.03, size.height * 0.78), accent: color);
+    LabPaint.readout(canvas, '加热时间', '${Num.f(_t, digits: 1)} s',
+        at: Offset(size.width * 0.3, size.height * 0.78), accent: AppColors.primary);
   }
 
   @override
@@ -181,7 +183,7 @@ class MeltingModel extends SimModel {
   bool _heating = true;
   double _heat = 0;
   double _mass = 100;
-  double _latent = 270000;
+  final double _latent = 270000;
 
   @override
   List<SimControl> get controls => [
@@ -252,7 +254,7 @@ class MeltingModel extends SimModel {
       texts: {
         'formula': 'Q吸 = cmΔt + mL',
         'conclusion': melting
-            ? '晶体正在熔化，温度保持在熔点 48 ℃ 不变'
+            ? '晶体正在熔化，温度保持在熔点 48 °C 不变'
             : '晶体已完全熔化，温度开始上升',
         'law': '晶体熔化过程中继续吸热但温度不变，吸收的热量用于破坏晶体结构',
       },
@@ -276,12 +278,12 @@ class MeltingModel extends SimModel {
     final top = beaker.bottom - ((_temp - 40) / 20).clamp(0.0, 1.0) * (beaker.height + 14);
     LabPaint.line(canvas, Offset(tx, top), Offset(tx, beaker.bottom),
         color: AppColors.danger, width: 3);
-    LabPaint.label(canvas, '${Num.f(_temp, digits: 1)} ℃', Offset(tx + 8, top),
+    LabPaint.label(canvas, '${Num.f(_temp, digits: 1)} °C', Offset(tx + 8, top),
         color: AppColors.text, size: 12, left: true);
     // 温度曲线
     final chart = Rect.fromLTWH(
         size.width * 0.48, size.height * 0.22, size.width * 0.44, size.height * 0.46);
-    LabPaint.axes(canvas, chart, xLabel: 't / s', yLabel: 'T / ℃');
+    LabPaint.axes(canvas, chart, xLabel: 't / s', yLabel: 'T / °C');
     final pts = <Offset>[];
     for (var i = 0; i <= 60; i++) {
       final t = i / 60 * 40;
@@ -299,7 +301,7 @@ class MeltingModel extends SimModel {
         Offset(chart.left, chart.bottom - chart.height * 0.3),
         Offset(chart.right, chart.bottom - chart.height * 0.3),
         color: AppColors.warning);
-    LabPaint.label(canvas, '熔点 48℃ 平台', Offset(chart.left + 6, chart.bottom - chart.height * 0.3 - 8),
+    LabPaint.label(canvas, '熔点 48°C 平台', Offset(chart.left + 6, chart.bottom - chart.height * 0.3 - 8),
         color: AppColors.warning, size: 10, left: true);
   }
 
@@ -359,7 +361,7 @@ class JouleModel extends SimModel {
         'time': _t,
       },
       texts: {
-        'formula': 'Q = I²Rt，U = IR',
+        'formula': 'Q = I2Rt，U = IR',
         'conclusion': '电阻 ${Num.f(_r, digits: 0)} Ω、通 ${Num.f(_i, digits: 1)} A 时，'
             '电阻产生的热量功率为 ${Num.f(p, digits: 1)} W',
         'law': '电流通过导体产生的热量跟电流的平方成正比，跟电阻成正比',
@@ -412,7 +414,7 @@ class JouleModel extends SimModel {
     }
     LabPaint.readout(canvas, '电压 U', '${Num.f(_i * _r, digits: 1)} V',
         at: Offset(size.width * 0.04, size.height * 0.06), accent: AppColors.info);
-    LabPaint.readout(canvas, '功率 P = I²R', '${Num.f(_i * _i * _r, digits: 1)} W',
+    LabPaint.readout(canvas, '功率 P = I2R', '${Num.f(_i * _i * _r, digits: 1)} W',
         at: Offset(size.width * 0.04, size.height * 0.22), accent: AppColors.danger);
     LabPaint.readout(canvas, '产热 Q', '${Num.f(_i * _i * _r * _t, digits: 1)} J',
         at: Offset(size.width * 0.04, size.height * 0.38), accent: AppColors.warning);

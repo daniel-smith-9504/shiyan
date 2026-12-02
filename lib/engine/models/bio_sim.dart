@@ -105,12 +105,15 @@ class MicroscopeModel extends SimModel {
       final obj = [4, 10, 40, 100][idx];
       final ox = cx - 48 + idx * 32.0;
       final isSel = obj == [4, 10, 40, 100][_objective];
+      final barrelH = isSel ? 30.0 : 20.0;
       canvas.drawRect(
-        Rect.fromLTRB(ox - 8, bottom, ox + 8, bottom + (isSel ? 34 : 24)),
+        Rect.fromLTRB(ox - 8, bottom, ox + 8, bottom + barrelH),
         Paint()..color = isSel ? AppColors.primary : AppColors.chartAxis,
       );
-      LabPaint.label(canvas, '$obj×', Offset(ox, bottom + (isSel ? 38 : 28)),
-          color: isSel ? AppColors.primary : AppColors.textFaint, size: 10, center: true);
+      LabPaint.label(canvas, '$obj×', Offset(ox, bottom + barrelH + 12),
+          color: isSel ? AppColors.primary : AppColors.textFaint,
+          size: 10,
+          center: true);
     }
     final vY = size.height * 0.72;
     final r = size.height * 0.2;
@@ -175,7 +178,7 @@ class PhotosynthesisModel extends SimModel {
           min: 5,
           max: 45,
           value: _temp,
-          unit: '℃',
+          unit: '°C',
           step: 1,
         ),
       ];
@@ -224,7 +227,7 @@ class PhotosynthesisModel extends SimModel {
         'temp': _temp,
       },
       texts: {
-        'formula': '光合作用：6CO₂ + 6H₂O →(光照、叶绿体) C₆H₁₂O₆ + 6O₂',
+        'formula': '光合作用：6CO2 + 6H2O →(光照、叶绿体) C6H12O6 + 6O2',
         'conclusion': net > 0
             ? '当前条件下光合作用强于呼吸作用，氧气不断积累'
             : (net < 0
@@ -271,9 +274,9 @@ class PhotosynthesisModel extends SimModel {
         color: AppColors.success, width: 2);
     LabPaint.label(canvas, 'O₂', Offset(cx + 40, baseY + 36),
         color: AppColors.success, size: 11, center: true);
-    LabPaint.readout(canvas, '净光合速率', '${Num.f(netRate(), digits: 2)}',
+    LabPaint.readout(canvas, '净光合速率', Num.f(netRate(), digits: 2),
         at: Offset(size.width * 0.03, size.height * 0.06), accent: AppColors.biology);
-    LabPaint.readout(canvas, '氧气积累', '${Num.f(_oxygen, digits: 2)}',
+    LabPaint.readout(canvas, '氧气积累', Num.f(_oxygen, digits: 2),
         at: Offset(size.width * 0.03, size.height * 0.22), accent: AppColors.success);
   }
 
@@ -285,7 +288,7 @@ class PhotosynthesisModel extends SimModel {
 class GeneticsModel extends SimModel {
   int _gen = 0;
   int _aa = 1;
-  int _Aa = 1;
+  int _aA = 1;
   int _aa2 = 0;
 
   @override
@@ -314,15 +317,15 @@ class GeneticsModel extends SimModel {
     switch (_gen) {
       case 0:
         _aa = 1;
-        _Aa = 1;
+        _aA = 1;
         _aa2 = 0;
       case 1:
         _aa = 0;
-        _Aa = 1;
+        _aA = 1;
         _aa2 = 0;
       case 2:
         _aa = 1;
-        _Aa = 2;
+        _aA = 2;
         _aa2 = 1;
     }
   }
@@ -342,12 +345,12 @@ class GeneticsModel extends SimModel {
 
   @override
   SimSnapshot get snapshot {
-    final total = _aa + _Aa + _aa2;
-    final dominant = ((_aa + _Aa) / total * 100).toDouble();
+    final total = _aa + _aA + _aa2;
+    final dominant = ((_aa + _aA) / total * 100).toDouble();
     return SimSnapshot(
       numbers: {
         'aa': _aa.toDouble(),
-        'Aa': _Aa.toDouble(),
+        'Aa': _aA.toDouble(),
         'aa2': _aa2.toDouble(),
         'dominant': dominant,
       },
@@ -362,7 +365,7 @@ class GeneticsModel extends SimModel {
   @override
   void paint(Canvas canvas, Size size) {
     LabPaint.panel(canvas, size);
-    final total = _aa + _Aa + _aa2;
+    final total = _aa + _aA + _aa2;
     final barH = size.height * 0.28;
     final baseY = size.height * 0.62;
     final w = size.width * 0.7;
@@ -370,7 +373,7 @@ class GeneticsModel extends SimModel {
     var x = x0;
     final segs = [
       (_aa.toDouble(), AppColors.biology, 'AA'),
-      (_Aa.toDouble(), AppColors.warning, 'Aa'),
+      (_aA.toDouble(), AppColors.warning, 'Aa'),
       (_aa2.toDouble(), AppColors.info, 'aa'),
     ];
     for (final s in segs) {
@@ -395,7 +398,7 @@ class GeneticsModel extends SimModel {
         color: AppColors.bg, size: 14, center: true, weight: FontWeight.w600);
     LabPaint.label(canvas, ['Aa', 'Aa', 'Aa'][_gen], Offset(cx + 70, py),
         color: AppColors.bg, size: 14, center: true, weight: FontWeight.w600);
-    LabPaint.readout(canvas, '显性性状占比', '${Num.f((_aa + _Aa) / total * 100, digits: 1)} %',
+    LabPaint.readout(canvas, '显性性状占比', '${Num.f((_aa + _aA) / total * 100, digits: 1)} %',
         at: Offset(size.width * 0.03, size.height * 0.06), accent: AppColors.biology);
   }
 

@@ -197,17 +197,18 @@ class SolutionModel extends SimModel {
     final beaker = Rect.fromLTWH(
         size.width * 0.32, size.height * 0.22, size.width * 0.26, size.height * 0.46);
     LabPaint.beaker(canvas, beaker, fillRatio: 0.55, liquid: AppColors.chemistry);
-    // 未溶解的固体颗粒
+    // 未溶解的固体颗粒（限制在液体区域内）
     if (_stirProgress < 1) {
       final n = (14 * (1 - _stirProgress)).round();
+      final liquidTop = beaker.bottom - beaker.height * 0.55;
+      final liquidBottom = beaker.bottom - 6;
       for (var i = 0; i < n; i++) {
         final ang = i * 2.399;
         final rr = 0.3 + (i % 4) * 0.13;
-        final p = Offset(
-          beaker.center.dx + math.cos(ang) * beaker.width * rr * 0.7,
-          beaker.bottom - 16 - math.sin(ang) * beaker.height * rr * 0.7,
-        );
-        LabPaint.circle(canvas, p, 3.2, color: AppColors.textFaint, fill: true);
+        final x = beaker.center.dx + math.cos(ang) * beaker.width * rr * 0.55;
+        final y = liquidBottom - math.sin(ang).abs() * (liquidBottom - liquidTop) * 0.8;
+        LabPaint.circle(canvas, Offset(x, y), 3.2,
+            color: AppColors.textFaint, fill: true);
       }
     }
     LabPaint.label(canvas, '烧杯（${Num.f(_water, digits: 0)} g 水 + ${Num.f(_solute, digits: 0)} g 溶质）',
@@ -336,9 +337,11 @@ class ReactionModel extends SimModel {
       LabPaint.rect(
           canvas,
           Rect.fromLTWH(
-              beaker.left + 22 + i * 18, beaker.bottom - 30 - i * 5, 14, 10),
-          Paint()..color = AppColors.chartAxis);
+              beaker.left + 20 + i * 17, beaker.bottom - 26 - i * 6, 15, 9),
+          Paint()..color = const Color(0xFF9AAAC0));
     }
+    LabPaint.label(canvas, _metals[_metal], Offset(beaker.left + 38, beaker.bottom - 44),
+        color: AppColors.text, size: 11, center: true);
     // 气泡
     final n = (_rate * 8).round().clamp(0, 12);
     for (var i = 0; i < n; i++) {
@@ -376,7 +379,7 @@ class ReactionModel extends SimModel {
 class GasModel extends SimModel {
   double _v = 2;
   double _t = 27;
-  double _p = 101.3;
+  final double _p = 101.3;
   bool _sealed = true;
 
   @override
@@ -396,7 +399,7 @@ class GasModel extends SimModel {
           min: -30,
           max: 120,
           value: _t,
-          unit: '℃',
+          unit: '°C',
           step: 1,
         ),
       ];
@@ -455,7 +458,7 @@ class GasModel extends SimModel {
         color: AppColors.textDim, size: 12, center: true);
     LabPaint.readout(canvas, '体积 V', '${Num.f(_v, digits: 1)} L',
         at: Offset(size.width * 0.03, size.height * 0.06), accent: AppColors.info);
-    LabPaint.readout(canvas, '温度 T', '${Num.f(_t, digits: 0)} ℃',
+    LabPaint.readout(canvas, '温度 T', '${Num.f(_t, digits: 0)} °C',
         at: Offset(size.width * 0.03, size.height * 0.22), accent: AppColors.warning);
     LabPaint.readout(canvas, '压强 p', '${Num.f(_p, digits: 1)} kPa',
         at: Offset(size.width * 0.03, size.height * 0.38), accent: AppColors.primary);

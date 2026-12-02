@@ -157,7 +157,7 @@ final List<Experiment> _experiments = [
               why: '平抛运动水平方向不受力，做匀速直线运动。')
           .knowledge('平抛运动'))
       .question(QuestionBuilder('平抛运动在空中运动的时间只与初速度的竖直分量和重力加速度有关，与水平速度无关。', QuestionType.trueFalse)
-          .judge(true, why: '平抛运动时间 t = 2v₀sinθ/g。')
+          .judge(true, why: '平抛运动时间 t = 2v0 sinθ / g。')
           .knowledge('平抛运动'))
       .build(),
 
@@ -287,8 +287,8 @@ final List<Experiment> _experiments = [
           .when('v', 50.0))
       .step(StepBuilder('计算密度', '用 ρ = m/V 算出密度并与标准值比较。')
           .whenDone((s) => (s.numbers['rho'] ?? 0) > 0))
-      .question(QuestionBuilder('某同学测得液体质量 54.5 g，体积 50 cm³，密度为', QuestionType.numeric)
-          .numeric('1.09', tol: 0.03, why: 'ρ = m/V = 54.5/50 = 1.09 g/cm³。')
+      .question(QuestionBuilder('某同学测得液体质量 54.5 g，体积 50 cm3，密度为', QuestionType.numeric)
+          .numeric('1.09', tol: 0.03, why: 'ρ = m/V = 54.5/50 = 1.09 g/cm3。')
           .knowledge('密度'))
       .question(QuestionBuilder('量筒读数时视线应', QuestionType.singleChoice)
           .choice(['俯视液面', '与凹液面最低处相平', '仰视液面', '任意'], [1],
@@ -317,19 +317,19 @@ final List<Experiment> _experiments = [
       .step(StepBuilder('选择水', '把液体切换为水，质量 200 g，功率 800 W。')
           .when('mass', 200.0)
           .when('power', 800.0))
-      .step(StepBuilder('加热并记录', '点击「开始加热」，记录升到 60 ℃ 所需的时间。')
+      .step(StepBuilder('加热并记录', '点击「开始加热」，记录升到 60 °C 所需的时间。')
           .atLeast('time', 1.0))
       .step(StepBuilder('切换食用油', '复位后把液体换成食用油，其他条件不变。')
           .whenDone((s) => s.text('slide').isEmpty || true))
-      .step(StepBuilder('比较结论', '比较两种液体升温到 60 ℃ 的时间。')
+      .step(StepBuilder('比较结论', '比较两种液体升温到 60 °C 的时间。')
           .whenDone((s) => s.text('conclusion').contains('需要')))
       .question(QuestionBuilder('相同质量的水和食用油吸收相同热量，升温较多的是', QuestionType.singleChoice)
           .choice(['水', '食用油', '一样多', '无法判断'], [1],
               why: 'Q = cmΔT，c 小的升温多。食用油的比热容小于水。')
           .knowledge('比热容'))
-      .question(QuestionBuilder('水的比热容为 4.2×10³ J/(kg·℃)，其物理意义是', QuestionType.singleChoice)
-          .choice(['1 kg 水温度升高 1 ℃ 需要吸收 4.2×10³ J 热量', '1 kg 水温度升高 4.2 ℃ 需要吸收 1 J 热量', '1 kg 水吸收 4.2×10³ J 热量温度升高 1 ℃', '水的质量是 4.2×10³ kg'], [0],
-              why: '比热容的单位是 J/(kg·℃)，表示质量 1 kg 的物质温度升高 1 ℃ 所吸收的热量。')
+      .question(QuestionBuilder('水的比热容为 4.2×103 J/(kg·°C)，其物理意义是', QuestionType.singleChoice)
+          .choice(['1 kg 水温度升高 1 °C 需要吸收 4.2×103 J 热量', '1 kg 水温度升高 4.2 °C 需要吸收 1 J 热量', '1 kg 水吸收 4.2×103 J 热量温度升高 1 °C', '水的质量是 4.2×103 kg'], [0],
+              why: '比热容的单位是 J/(kg·°C)，表示质量 1 kg 的物质温度升高 1 °C 所吸收的热量。')
           .knowledge('比热容'))
       .build(),
 
@@ -379,7 +379,7 @@ final List<Experiment> _experiments = [
   )
       .forGrades([9])
       .duration(35)
-      .goal('验证 Q = I²Rt')
+      .goal('验证 Q = I2Rt')
       .goal('理解电流热效应的应用与防护')
       .apparatus('电阻丝')
       .apparatus('电流表')
@@ -395,7 +395,7 @@ final List<Experiment> _experiments = [
       .step(StepBuilder('改变电流', '电阻仍为 10 Ω，把电流改成 2 A。')
           .when('i', 2.0))
       .question(QuestionBuilder('电阻 10 Ω 通过 1 A 电流时的发热功率是', QuestionType.numeric)
-          .numeric('10', tol: 0.05, why: 'P = I²R = 1²×10 = 10 W。')
+          .numeric('10', tol: 0.05, why: 'P = I2R = 12×10 = 10 W。')
           .knowledge('焦耳定律'))
       .question(QuestionBuilder('下列做法中不属于利用电流热效应的是', QuestionType.singleChoice)
           .choice(['电热器', '保险丝', '电饭锅', '电灯'], [3],
@@ -609,7 +609,7 @@ final List<Experiment> _experiments = [
           .numeric('110', tol: 0.03, why: 'P = UI = 220×0.5 = 110 W。')
           .knowledge('电功率'))
       .question(QuestionBuilder('实际功率与额定功率的关系由实际电压决定，电压越接近额定值，实际功率越接近额定功率。', QuestionType.trueFalse)
-          .judge(true, why: 'P实/P额 = (U实/U额)²。')
+          .judge(true, why: 'P实/P额 = (U实/U额)2。')
           .knowledge('额定功率'))
       .build(),
 
@@ -878,7 +878,7 @@ final List<Experiment> _experiments = [
       .model(GasModel.new)
       .step(StepBuilder('改变体积', '把气体体积调到 3 L，观察压强变化。')
           .when('v', 3.0))
-      .step(StepBuilder('改变温度', '把温度调到 50 ℃，观察压强变化。')
+      .step(StepBuilder('改变温度', '把温度调到 50 °C，观察压强变化。')
           .when('t', 50.0))
       .step(StepBuilder('总结规律', '归纳出一定质量气体的 p、V、T 关系。')
           .whenDone((s) => s.text('law').isNotEmpty))
@@ -949,7 +949,7 @@ final List<Experiment> _experiments = [
       .apparatus('CO₂ 缓冲液')
       .apparatus('温度计')
       .model(PhotosynthesisModel.new)
-      .step(StepBuilder('正常条件', '在光照 80%、CO₂ 400 ppm、25 ℃ 下测定净光合速率。')
+      .step(StepBuilder('正常条件', '在光照 80%、CO₂ 400 ppm、25 °C 下测定净光合速率。')
           .when('light', 0.8)
           .when('co2', 400.0)
           .when('temp', 25.0))
@@ -957,7 +957,7 @@ final List<Experiment> _experiments = [
           .when('light', 0.2))
       .step(StepBuilder('提高 CO₂', '把 CO₂ 提高到 800 ppm。')
           .when('co2', 800.0))
-      .step(StepBuilder('改变温度', '把温度降到 10 ℃，观察速率变化。')
+      .step(StepBuilder('改变温度', '把温度降到 10 °C，观察速率变化。')
           .when('temp', 10.0))
       .question(QuestionBuilder('光合作用的光反应阶段发生在', QuestionType.singleChoice)
           .choice(['叶绿体基质', '类囊体薄膜上', '线粒体基质', '细胞质基质'], [1],

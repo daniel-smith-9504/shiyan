@@ -358,7 +358,7 @@ class PowerModel extends SimModel {
     return SimSnapshot(
       numbers: {'p': p, 'ui': ui, 'i2r': i2r, 'w': p / 60},
       texts: {
-        'formula': 'P = UI = I²R = U²/R',
+        'formula': 'P = UI = I2R = U2/R',
         'conclusion': '用电器的电功率为 ${Num.f(p, digits: 2)} W',
         'law': '额定电压下实际功率与额定功率之比等于电阻之比（阻抗相同）',
       },
@@ -408,7 +408,7 @@ class PowerModel extends SimModel {
         at: Offset(size.width * 0.03, size.height * 0.06), accent: AppColors.primary);
     LabPaint.readout(canvas, 'U·I', '${Num.f(_u * _i, digits: 2)} W',
         at: Offset(size.width * 0.03, size.height * 0.22), accent: AppColors.warning);
-    LabPaint.readout(canvas, 'I²R', '${Num.f(_i * _i * _r, digits: 2)} W',
+    LabPaint.readout(canvas, 'I2R', '${Num.f(_i * _i * _r, digits: 2)} W',
         at: Offset(size.width * 0.03, size.height * 0.38), accent: AppColors.info);
   }
 

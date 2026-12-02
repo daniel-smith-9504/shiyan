@@ -47,7 +47,7 @@ class Num {
     return (v * factor).round() / factor;
   }
 
-  /// 线性拟合，返回 (斜率, 截距, 相关系数 r²)
+  /// 线性拟合，返回 (斜率, 截距, 相关系数 r2)
   static (double, double, double) linearFit(List<(double, double)> pts) {
     if (pts.length < 2) return (0, 0, 0);
     final n = pts.length;

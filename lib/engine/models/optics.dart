@@ -58,6 +58,7 @@ class LensModel extends SimModel {
 
   String get _imageNature {
     if (_noImage) return '不成像（平行光射出）';
+    if ((_u - 2 * _f).abs() < 1e-6) return '倒立、等大的实像';
     if (_u > 2 * _f) return '倒立、缩小的实像';
     if (_u > _f) return '倒立、放大的实像';
     return '正立、放大的虚像';
@@ -97,8 +98,8 @@ class LensModel extends SimModel {
         color: AppColors.chartAxis, width: 1.4);
     // 凸透镜
     final lens = Path();
-    const halfW = 9.0;
-    final halfH = size.height * 0.3;
+    const halfW = 16.0;
+    final halfH = size.height * 0.24;
     lens.moveTo(cx, axisY - halfH);
     lens.quadraticBezierTo(cx + halfW, axisY, cx, axisY + halfH);
     lens.quadraticBezierTo(cx - halfW, axisY, cx, axisY - halfH);
@@ -132,16 +133,17 @@ class LensModel extends SimModel {
     if (_v > 0 && _v.isFinite) {
       final imgX = cx + _v * scale;
       final imgH = objH * (_v / _u);
-      // 平行主轴 → 过 F'
       final top = objTop;
-      final mid = Offset(cx + fx, axisY);
-      final past = Offset(imgX, axisY - imgH * (fx / (cx + fx - cx)));
-      LabPaint.line(canvas, top, Offset(cx, top.dy), color: AppColors.warning, width: 1.4);
-      LabPaint.line(canvas, Offset(cx, top.dy), past, color: AppColors.warning, width: 1.4);
-      LabPaint.line(canvas, top, mid, color: AppColors.info, width: 1.4);
-      LabPaint.line(canvas, mid, Offset(imgX, axisY - imgH), color: AppColors.info, width: 1.4);
+      // 实像倒立，画在主轴下方
+      final imgTop = Offset(imgX, axisY + imgH);
+      // 光线 1：平行主轴入射，折射后过 F' 到达像尖
+      LabPaint.line(canvas, top, Offset(cx, top.dy),
+          color: AppColors.warning, width: 1.4);
+      LabPaint.line(canvas, Offset(cx, top.dy), imgTop,
+          color: AppColors.warning, width: 1.4);
+      // 光线 2：过光心，直线传播到达像尖
+      LabPaint.line(canvas, top, imgTop, color: AppColors.info, width: 1.4);
       // 像
-      final imgTop = Offset(imgX, axisY - imgH);
       LabPaint.arrow(canvas, Offset(imgX, axisY), imgTop,
           color: AppColors.primary, width: 3);
       LabPaint.label(canvas, '像', imgTop + const Offset(16, 0),
@@ -175,7 +177,7 @@ class LensModel extends SimModel {
 
 /// 光的反射与折射
 class RefractionModel extends SimModel {
-  double _n1 = 1.0;
+  final double _n1 = 1.0;
   double _n2 = 1.5;
   double _angle = 30;
 
@@ -353,7 +355,7 @@ class FocalLengthModel extends SimModel {
     LabPaint.panel(canvas, size);
     final baseY = size.height * 0.68;
     final scale = size.width / 110;
-    final x = (double cm) => size.width * 0.06 + cm * scale;
+    double x(double cm) => size.width * 0.06 + cm * scale;
     // 光具座
     LabPaint.line(canvas, Offset(0, baseY), Offset(size.width, baseY),
         color: AppColors.chartAxis, width: 3);

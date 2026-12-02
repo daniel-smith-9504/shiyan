@@ -79,6 +79,33 @@ void main() {
       expect(s.number('period'), closeTo(0.993, 0.01));
     });
 
+    test('弹簧振子真的在振动', () {
+      final m = SpringModel();
+      m.setParam('amplitude', 0.06);
+      final xs = <double>[];
+      for (var i = 0; i < 200; i++) {
+        m.step(0.005);
+        xs.add(m.snapshot.number('x'));
+      }
+      // 振幅应达到初始值附近，并且位移会变号（真的在振荡）
+      expect(m.snapshot.number('amplitude'), greaterThan(0.05));
+      expect(xs.any((x) => x < -0.01), isTrue);
+      expect(xs.any((x) => x > 0.01), isTrue);
+      // 一个周期内回到平衡位置
+      expect(xs.where((x) => x.abs() < 0.004).length, greaterThan(4));
+    });
+
+    test('凸透镜 u = 2f 成等大的倒立实像', () {
+      final m = LensModel();
+      m.setParam('f', 10);
+      m.setParam('u', 20);
+      for (var i = 0; i < 5; i++) {
+        m.step(0.05);
+      }
+      expect(m.snapshot.text('conclusion'), contains('倒立、等大的实像'));
+      expect(m.snapshot.number('m'), closeTo(1.0, 0.01));
+    });
+
     test('杠杆平衡条件判定正确', () {
       final m = LeverModel();
       m.setParam('f1', 20);
