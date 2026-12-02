@@ -1,0 +1,140 @@
+import '../domain/models.dart';
+
+/// 知识模块树
+class ContentModules {
+  const ContentModules._();
+
+  static const List<ModuleNode> all = [
+    // 物理 · 初中
+    ModuleNode(
+      id: 'phy-mech',
+      title: '运动和力',
+      subject: Subject.physics,
+      stage: GradeStage.junior,
+      description: '机械运动、力的作用、压强与浮力',
+    ),
+    ModuleNode(
+      id: 'phy-heat',
+      title: '热与能量',
+      subject: Subject.physics,
+      stage: GradeStage.junior,
+      description: '物态变化、比热容、内能',
+    ),
+    ModuleNode(
+      id: 'phy-light',
+      title: '光',
+      subject: Subject.physics,
+      stage: GradeStage.junior,
+      description: '光的反射、折射、透镜成像',
+    ),
+    ModuleNode(
+      id: 'phy-elec',
+      title: '电与电路',
+      subject: Subject.physics,
+      stage: GradeStage.junior,
+      description: '电流、电压、电阻、电功率',
+    ),
+    // 物理 · 高中
+    ModuleNode(
+      id: 'phy-junior-mech',
+      title: '运动的描述',
+      subject: Subject.physics,
+      stage: GradeStage.senior,
+      description: '匀变速直线运动、追及相遇问题',
+    ),
+    ModuleNode(
+      id: 'phy-senior-mech',
+      title: '相互作用',
+      subject: Subject.physics,
+      stage: GradeStage.senior,
+      description: '力与平衡、牛顿定律',
+    ),
+    ModuleNode(
+      id: 'phy-senior-elec',
+      title: '静电场与恒定电流',
+      subject: Subject.physics,
+      stage: GradeStage.senior,
+      description: '库仑定律、欧姆定律、闭合电路',
+    ),
+    ModuleNode(
+      id: 'phy-senior-optics',
+      title: '光学与电磁',
+      subject: Subject.physics,
+      stage: GradeStage.senior,
+      description: '几何光学、法拉第电磁感应定律',
+    ),
+    // 化学
+    ModuleNode(
+      id: 'chem-matter',
+      title: '物质的变化与性质',
+      subject: Subject.chemistry,
+      stage: GradeStage.junior,
+      description: '物理变化与化学变化、酸碱盐',
+    ),
+    ModuleNode(
+      id: 'chem-quant',
+      title: '物质的量',
+      subject: Subject.chemistry,
+      stage: GradeStage.senior,
+      description: '摩尔质量、气体摩尔体积、溶液浓度',
+    ),
+    ModuleNode(
+      id: 'chem-reaction',
+      title: '化学反应原理',
+      subject: Subject.chemistry,
+      stage: GradeStage.senior,
+      description: '氧化还原、反应速率与限度',
+    ),
+    // 生物
+    ModuleNode(
+      id: 'bio-cell',
+      title: '细胞与显微镜',
+      subject: Subject.biology,
+      stage: GradeStage.junior,
+      description: '显微镜的使用、细胞结构',
+    ),
+    ModuleNode(
+      id: 'bio-function',
+      title: '生物的新陈代谢',
+      subject: Subject.biology,
+      stage: GradeStage.senior,
+      description: '光合作用、呼吸作用、酶',
+    ),
+    ModuleNode(
+      id: 'bio-genetics',
+      title: '遗传与变异',
+      subject: Subject.biology,
+      stage: GradeStage.senior,
+      description: '基因的分离与自由组合定律',
+    ),
+    ModuleNode(
+      id: 'bio-ecology',
+      title: '生态与能量流动',
+      subject: Subject.biology,
+      stage: GradeStage.senior,
+      description: '生态系统结构、能量流动与碳循环',
+    ),
+    // 科技
+    ModuleNode(
+      id: 'tech-sensor',
+      title: '传感器与控制',
+      subject: Subject.technology,
+      stage: GradeStage.senior,
+      description: '超声波测距、红外避障、闭环控制',
+    ),
+    ModuleNode(
+      id: 'tech-structure',
+      title: '结构与机械设计',
+      subject: Subject.technology,
+      stage: GradeStage.junior,
+      description: '杠杆、斜面、稳定结构',
+    ),
+  ];
+
+  static ModuleNode? byId(String id) {
+    for (final m in all) {
+      if (m.id == id) return m;
+    }
+    return null;
+  }
+}

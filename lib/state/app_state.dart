@@ -1,0 +1,197 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../content/catalog.dart';
+import '../core/storage.dart';
+import '../domain/models.dart';
+
+/// 全局应用状态
+class AppState extends ChangeNotifier {
+  AppState();
+
+  Profile profile = Profile();
+  Map<String, ExperimentProgress> progress = {};
+  List<Attempt> attempts = [];
+  List<Bookmark> bookmarks = [];
+  List<Entitlement> entitlements = [];
+  List<ExamPaper> papers = [];
+  bool soundEnabled = true;
+  bool ready = false;
+
+  /// 全部权益默认解锁且免费
+  static const List<Entitlement> defaultEntitlements = [
+    Entitlement(
+      id: 'all-experiments',
+      title: '全部虚拟实验',
+      description: '物理 / 化学 / 生物 / 科技 共 30+ 个可交互实验，全部开放',
+      icon: Icons.science_rounded,
+    ),
+    Entitlement(
+      id: 'all-questions',
+      title: '全部练习题',
+      description: '每个实验配套的知识点练习与解析，全部开放',
+      icon: Icons.quiz_rounded,
+    ),
+    Entitlement(
+      id: 'data-export',
+      title: '学习记录导出',
+      description: '导出你的实验进度、错题本与收藏记录',
+      icon: Icons.file_download_rounded,
+    ),
+    Entitlement(
+      id: 'no-ads',
+      title: '无广告',
+      description: '纯净的学习界面，不打断你的思路',
+      icon: Icons.block_rounded,
+    ),
+  ];
+
+  Future<void> init() async {
+    profile = await Storage.loadProfile();
+    progress = await Storage.loadProgress();
+    attempts = await Storage.loadAttempts();
+    bookmarks = await Storage.loadBookmarks();
+    entitlements = await Storage.loadEntitlements();
+    if (entitlements.isEmpty) {
+      entitlements = defaultEntitlements;
+      await Storage.saveEntitlements(entitlements);
+    }
+    papers = await Storage.loadPapers();
+    soundEnabled = await Storage.loadSound();
+    ready = true;
+    notifyListeners();
+  }
+
+  // ───────────────────────── 档案 ─────────────────────────
+  Future<void> updateProfile({
+    String? nickname,
+    int? grade,
+    GradeStage? stage,
+    Set<Subject>? subjects,
+  }) async {
+    if (nickname != null) profile.nickname = nickname;
+    if (grade != null) profile.grade = grade;
+    if (stage != null) profile.stage = stage;
+    if (subjects != null) profile.subjects = subjects;
+    await Storage.saveProfile(profile);
+    notifyListeners();
+  }
+
+  // ───────────────────────── 进度 ─────────────────────────
+  ExperimentProgress progressOf(String experimentId) {
+    final exp = Catalog.byId(experimentId);
+    final total = exp?.steps.length ?? 0;
+    return progress[experimentId] ??= ExperimentProgress(stepsTotal: total);
+  }
+
+  Future<void> saveExperimentProgress(ExperimentProgress p, String id) async {
+    progress[id] = p;
+    await Storage.saveProgress(progress);
+    notifyListeners();
+  }
+
+  Future<void> markStepDone(String experimentId, int stepIndex) async {
+    final exp = Catalog.byId(experimentId);
+    final p = progressOf(experimentId);
+    p.stepsTotal = exp?.steps.length ?? 0;
+    if (stepIndex >= p.stepsDone) p.stepsDone = stepIndex + 1;
+    p.completed = p.stepsDone >= p.stepsTotal && p.stepsTotal > 0;
+    p.lastPlayedAt = DateTime.now();
+    await saveExperimentProgress(p, experimentId);
+  }
+
+  Future<void> completeExperiment(String experimentId, double score) async {
+    final exp = Catalog.byId(experimentId);
+    final p = progressOf(experimentId);
+    p.stepsTotal = exp?.steps.length ?? 0;
+    p.stepsDone = p.stepsTotal;
+    p.completed = true;
+    p.lastPlayedAt = DateTime.now();
+    p.bestScore = mathMax(p.bestScore ?? 0, score);
+    await saveExperimentProgress(p, experimentId);
+  }
+
+  // ───────────────────────── 答题 ─────────────────────────
+  Future<void> recordAttempt(Attempt attempt) async {
+    attempts.insert(0, attempt);
+    if (attempts.length > 500) attempts.removeRange(500, attempts.length);
+    await Storage.saveAttempts(attempts);
+    notifyListeners();
+  }
+
+  int get correctCount => attempts.where((a) => a.correct).length;
+
+  double get accuracy =>
+      attempts.isEmpty ? 0 : correctCount / attempts.length;
+
+  /// 错题本
+  List<Question> get wrongQuestions {
+    final wrongIds = <String>{};
+    for (final a in attempts) {
+      if (!a.correct && a.questionId.isNotEmpty) wrongIds.add(a.questionId);
+    }
+    final all = Catalog.allQuestions;
+    return all.where((q) => wrongIds.contains(q.id)).toList();
+  }
+
+  // ───────────────────────── 收藏 ─────────────────────────
+  bool isBookmarked(String experimentId) =>
+      bookmarks.any((b) => b.experimentId == experimentId);
+
+  Future<void> toggleBookmark(String experimentId) async {
+    if (isBookmarked(experimentId)) {
+      bookmarks.removeWhere((b) => b.experimentId == experimentId);
+    } else {
+      bookmarks.insert(0, Bookmark(experimentId: experimentId, at: DateTime.now()));
+    }
+    await Storage.saveBookmarks(bookmarks);
+    notifyListeners();
+  }
+
+  // ───────────────────────── 试卷 ─────────────────────────
+  Future<void> savePaper(ExamPaper paper) async {
+    final i = papers.indexWhere((p) => p.id == paper.id);
+    if (i >= 0) {
+      papers[i] = paper;
+    } else {
+      papers.insert(0, paper);
+    }
+    await Storage.savePapers(papers);
+    notifyListeners();
+  }
+
+  Future<void> removePaper(String id) async {
+    papers.removeWhere((p) => p.id == id);
+    await Storage.savePapers(papers);
+    notifyListeners();
+  }
+
+  // ───────────────────────── 设置 ─────────────────────────
+  Future<void> setSound(bool value) async {
+    soundEnabled = value;
+    await Storage.saveSound(value);
+    notifyListeners();
+  }
+
+  Future<void> resetAll() async {
+    await Storage.clearAll();
+    profile = Profile();
+    progress = {};
+    attempts = [];
+    bookmarks = [];
+    papers = [];
+    entitlements = defaultEntitlements;
+    ready = true;
+    notifyListeners();
+  }
+
+  // ───────────────────────── 统计 ─────────────────────────
+  int get completedCount => progress.values.where((p) => p.completed).length;
+
+  int get startedCount =>
+      progress.values.where((p) => p.stepsDone > 0 && !p.completed).length;
+
+  double get totalSimSeconds =>
+      progress.values.fold(0.0, (sum, p) => sum + p.simSeconds);
+}
+
+double mathMax(double a, double b) => a > b ? a : b;

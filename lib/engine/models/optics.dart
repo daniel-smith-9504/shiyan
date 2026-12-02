@@ -12,7 +12,6 @@ class LensModel extends SimModel {
   double _u = 30;
   double _v = 0;
   double _f = 15;
-  bool _auto = true;
 
   @override
   List<SimControl> get controls => [
@@ -41,55 +40,47 @@ class LensModel extends SimModel {
     switch (key) {
       case 'u':
         _u = value;
-        _auto = false;
       case 'f':
         _f = value;
-        _auto = false;
     }
   }
 
   @override
-  List<SimAction> get actions => [
-        SimAction(
-          label: '自动对焦',
-          icon: Icons.center_focus_strong_rounded,
-          primary: true,
-          run: () => _auto = true,
-        ),
-      ];
-
-  @override
   void step(double dt) {
-    if (!_auto) return;
-    // 自动寻找像距：1/f = 1/u + 1/v
+    // 由透镜公式求像距：1/f = 1/u + 1/v
+    // v > 0 表示在透镜另一侧成实像，v < 0 表示在物体同侧成虚像
     final v = 1 / (1 / _f - 1 / _u);
-    _v = v.isFinite && v > 0 ? v : 0;
+    _v = v.isFinite ? v : 0;
   }
 
+  /// u == f 时平行光射出，不成像
+  bool get _noImage => (_u - _f).abs() < 1e-6;
+
   String get _imageNature {
+    if (_noImage) return '不成像（平行光射出）';
     if (_u > 2 * _f) return '倒立、缩小的实像';
-    if (_u > _f && _u <= 2 * _f) return '倒立、放大的实像';
-    if (_u == _f) return '不成像（平行光射出）';
-    if (_u < _f) return '正立、放大的虚像';
-    return '—';
+    if (_u > _f) return '倒立、放大的实像';
+    return '正立、放大的虚像';
   }
 
   @override
   SimSnapshot get snapshot {
-    final m = _u > 0 && _v > 0 ? _v / _u : 0.0;
+    final m = _u > 0 ? (_v / _u).abs() : 0.0;
     return SimSnapshot(
       numbers: {
         'u': _u,
-        'v': _v,
+        'v': _v.abs(),
         'f': _f,
         'm': m,
         'twiceF': 2.0 * _f,
       },
       texts: {
         'formula': '1/f = 1/u + 1/v，m = v/u',
-        'conclusion': _v <= 0
+        'conclusion': _noImage
             ? '物距等于焦距，平行光经透镜后不再会聚'
-            : '像距 ${Num.f(_v, digits: 1)} cm，像的性质：$_imageNature',
+            : (_v > 0
+                ? '像距 ${Num.f(_v.abs(), digits: 1)} cm（透镜另一侧），像的性质：$_imageNature'
+                : '像距 ${Num.f(_v.abs(), digits: 1)} cm（物体同侧），像的性质：$_imageNature'),
         'law': 'u > 2f 倒立缩小实像；f < u < 2f 倒立放大实像；u < f 正立放大虚像',
       },
     );
@@ -150,22 +141,26 @@ class LensModel extends SimModel {
       LabPaint.line(canvas, top, mid, color: AppColors.info, width: 1.4);
       LabPaint.line(canvas, mid, Offset(imgX, axisY - imgH), color: AppColors.info, width: 1.4);
       // 像
-      final flip = _u > _f;
-      final imgTop = Offset(imgX, axisY + (flip ? imgH : -imgH));
+      final imgTop = Offset(imgX, axisY - imgH);
       LabPaint.arrow(canvas, Offset(imgX, axisY), imgTop,
           color: AppColors.primary, width: 3);
       LabPaint.label(canvas, '像', imgTop + const Offset(16, 0),
           color: AppColors.primary, size: 12, center: true);
-    } else {
-      // 虚像
-      final imgX = cx - (_u * _f / (_f - _u)) * scale;
-      final imgH = objH * ((_u * _f / (_f - _u)) / _u);
+    } else if (_v < 0 && _v.isFinite) {
+      // 虚像：位于物体同侧，与物等高但放大
+      final imgX = cx + _v * scale;
+      final imgH = objH * (_v.abs() / _u);
       LabPaint.dashed(canvas, Offset(cx, axisY - objH), Offset(imgX, axisY - imgH),
           color: AppColors.primary);
       LabPaint.dashed(canvas, Offset(imgX, axisY), Offset(imgX, axisY - imgH),
           color: AppColors.primary);
+      LabPaint.arrow(canvas, Offset(imgX, axisY), Offset(imgX, axisY - imgH),
+          color: AppColors.primary, width: 3);
       LabPaint.label(canvas, '虚像', Offset(imgX, axisY - imgH - 12),
           color: AppColors.primary, size: 12, center: true);
+    } else {
+      LabPaint.label(canvas, '平行光射出，不成像', Offset(cx, axisY - 24),
+          color: AppColors.warning, size: 12, center: true);
     }
     // 标注
     LabPaint.label(canvas, 'u = ${Num.f(_u, digits: 0)} cm', Offset(objX, axisY + 16),

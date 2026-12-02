@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base href="$FLUTTER_BASE_HREF">
+  <meta charset="UTF-8">
+  <meta content="IE=Edge" http-equiv="X-UA-Compatible">
+  <meta name="description" content="开物实验室 —— 面向中学生的免费虚拟实验室">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="开物实验室">
+  <link rel="manifest" href="manifest.json">
+  <title>开物实验室</title>
+  <style>
+    html, body { margin: 0; padding: 0; height: 100%; background: #0E1626; }
+    #loading {
+      position: fixed; inset: 0; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; color: #E8EEF7;
+      font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    #loading .t { font-size: 20px; font-weight: 700; margin-top: 16px; }
+    #loading .s { font-size: 13px; color: #9AAAC0; margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <div id="loading">
+    <div class="t">开物实验室</div>
+    <div class="s">正在加载实验资源…</div>
+  </div>
+  <script src="flutter_bootstrap.js" async></script>
+</body>
+</html>

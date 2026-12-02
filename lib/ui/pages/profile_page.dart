@@ -1,0 +1,402 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
+
+import '../../content/catalog.dart';
+import '../../core/theme.dart';
+import '../../domain/models.dart';
+import '../../state/app_state.dart';
+import '../../state/tutor.dart';
+import '../widgets/common.dart';
+import 'experiment_page.dart';
+import 'practice_page.dart';
+
+/// 我的
+class ProfilePage extends StatelessWidget {
+  const ProfilePage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final state = context.watch<AppState>();
+    return Scaffold(
+      body: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
+          children: [
+            Row(
+              children: [
+                Container(
+                  width: 56,
+                  height: 56,
+                  decoration: BoxDecoration(
+                    color: AppColors.primary.withValues(alpha: 0.16),
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                        color: AppColors.primary.withValues(alpha: 0.4)),
+                  ),
+                  child: const Icon(Icons.person_rounded,
+                      color: AppColors.primary, size: 28),
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        state.profile.nickname,
+                        style: const TextStyle(
+                          color: AppColors.text,
+                          fontSize: 19,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        '${state.profile.stage.label}'
+                        '${state.profile.grade > 0 ? ' · ${state.profile.grade} 年级' : ''}',
+                        style: const TextStyle(
+                            color: AppColors.textDim, fontSize: 12.5),
+                      ),
+                    ],
+                  ),
+                ),
+                const FreeBadge(label: '全部功能免费'),
+              ],
+            ),
+            const SizedBox(height: 22),
+            Row(
+              children: [
+                Expanded(
+                  child: StatTile(
+                    label: '已完成',
+                    value: '${state.completedCount}',
+                    icon: Icons.task_alt_rounded,
+                    color: AppColors.success,
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: StatTile(
+                    label: '进行中',
+                    value: '${state.startedCount}',
+                    icon: Icons.play_circle_rounded,
+                    color: AppColors.info,
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: StatTile(
+                    label: '正确率',
+                    value: state.attempts.isEmpty
+                        ? '—'
+                        : '${(state.accuracy * 100).round()}%',
+                    icon: Icons.trending_up_rounded,
+                    color: AppColors.warning,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 24),
+            const SectionTitle(
+              title: '学习偏好',
+              icon: Icons.tune_rounded,
+              color: AppColors.primary,
+            ),
+            const SizedBox(height: 12),
+            LabCard(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    '昵称',
+                    style: TextStyle(color: AppColors.textDim, fontSize: 12.5),
+                  ),
+                  const SizedBox(height: 6),
+                  TextFormField(
+                    initialValue: state.profile.nickname,
+                    onFieldSubmitted: (v) => context
+                        .read<AppState>()
+                        .updateProfile(nickname: v.trim().isEmpty ? '同学' : v.trim()),
+                    decoration: const InputDecoration(hintText: '给自己起个名字'),
+                  ),
+                  const SizedBox(height: 16),
+                  const Text(
+                    '学段',
+                    style: TextStyle(color: AppColors.textDim, fontSize: 12.5),
+                  ),
+                  const SizedBox(height: 8),
+                  Wrap(
+                    spacing: 8,
+                    children: [
+                      for (final s in GradeStage.values)
+                        ChoiceChip(
+                          label: Text(s.label),
+                          selected: state.profile.stage == s,
+                          onSelected: (_) => context
+                              .read<AppState>()
+                              .updateProfile(stage: s),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+                  const Text(
+                    '感兴趣的学科',
+                    style: TextStyle(color: AppColors.textDim, fontSize: 12.5),
+                  ),
+                  const SizedBox(height: 8),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      for (final s in Subject.values)
+                        FilterChip(
+                          label: Text(s.label),
+                          selected: state.profile.subjects.contains(s),
+                          onSelected: (sel) {
+                            final set = {...state.profile.subjects};
+                            if (sel) {
+                              set.add(s);
+                            } else {
+                              set.remove(s);
+                            }
+                            context.read<AppState>().updateProfile(subjects: set);
+                          },
+                        ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 24),
+            SectionTitle(
+              title: '全部功能 · 永久免费',
+              subtitle: '开物实验室不设付费点，功能全部开放',
+              icon: Icons.card_giftcard_rounded,
+              color: AppColors.success,
+            ),
+            const SizedBox(height: 12),
+            for (final e in state.entitlements)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: LabCard(
+                  padding: const EdgeInsets.all(14),
+                  child: Row(
+                    children: [
+                      Icon(e.icon ?? Icons.check_rounded,
+                          color: AppColors.success, size: 20),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              e.title,
+                              style: const TextStyle(
+                                color: AppColors.text,
+                                fontSize: 14,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            const SizedBox(height: 3),
+                            Text(
+                              e.description,
+                              style: const TextStyle(
+                                  color: AppColors.textDim,
+                                  fontSize: 12,
+                                  height: 1.5),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const Text(
+                        '¥0',
+                        style: TextStyle(
+                          color: AppColors.success,
+                          fontSize: 16,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            const SizedBox(height: 24),
+            const SectionTitle(
+              title: '我的收藏',
+              icon: Icons.bookmark_rounded,
+              color: AppColors.warning,
+            ),
+            const SizedBox(height: 12),
+            if (state.bookmarks.isEmpty)
+              const LabCard(
+                child: Text(
+                  '还没有收藏的实验。点击实验页右上角的书签图标即可收藏。',
+                  style: TextStyle(color: AppColors.textDim, fontSize: 12.5, height: 1.6),
+                ),
+              )
+            else
+              for (final b in state.bookmarks)
+                if (Catalog.byId(b.experimentId) != null)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: LabCard(
+                      padding: const EdgeInsets.all(14),
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (_) => ExperimentPage(
+                              experimentId: b.experimentId),
+                        ),
+                      ),
+                      child: Row(
+                        children: [
+                          SubjectChip(
+                              subject: Catalog.byId(b.experimentId)!.subject,
+                              compact: true),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Text(
+                              Catalog.byId(b.experimentId)!.title,
+                              style: const TextStyle(
+                                  color: AppColors.text, fontSize: 14),
+                            ),
+                          ),
+                          IconButton(
+                            icon: const Icon(Icons.close_rounded,
+                                size: 16, color: AppColors.textFaint),
+                            onPressed: () => context
+                                .read<AppState>()
+                                .toggleBookmark(b.experimentId),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+            const SizedBox(height: 24),
+            const SectionTitle(
+              title: '错题本',
+              icon: Icons.error_outline_rounded,
+              color: AppColors.danger,
+            ),
+            const SizedBox(height: 12),
+            Builder(
+              builder: (context) {
+                final wrong = state.wrongQuestions;
+                if (wrong.isEmpty) {
+                  return const LabCard(
+                    child: Text(
+                      '错题本是空的，继续保持！',
+                      style:
+                          TextStyle(color: AppColors.textDim, fontSize: 12.5),
+                    ),
+                  );
+                }
+                return LabCard(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        '共 ${wrong.length} 道错题',
+                        style: const TextStyle(
+                            color: AppColors.text, fontSize: 14),
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        Tutor.encourage(state.accuracy),
+                        style: const TextStyle(
+                            color: AppColors.textDim,
+                            fontSize: 12.5,
+                            height: 1.6),
+                      ),
+                      const SizedBox(height: 12),
+                      OutlinedButton.icon(
+                        onPressed: () => Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) => PracticePage(
+                              questionIds: wrong.map((q) => q.id).toList(),
+                            ),
+                          ),
+                        ),
+                        icon: const Icon(Icons.replay_rounded, size: 18),
+                        label: const Text('重做错题'),
+                      ),
+                    ],
+                  ),
+                );
+              },
+            ),
+            const SizedBox(height: 24),
+            const SectionTitle(
+              title: '设置',
+              icon: Icons.settings_rounded,
+              color: AppColors.textDim,
+            ),
+            const SizedBox(height: 12),
+            LabCard(
+              child: Column(
+                children: [
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    value: state.soundEnabled,
+                    activeThumbColor: AppColors.primary,
+                    title: const Text('音效与提示',
+                        style:
+                            TextStyle(color: AppColors.text, fontSize: 14)),
+                    subtitle: const Text('操作反馈提示音',
+                        style:
+                            TextStyle(color: AppColors.textDim, fontSize: 12)),
+                    onChanged: (v) => context.read<AppState>().setSound(v),
+                  ),
+                  const Divider(height: 20),
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: const Icon(Icons.delete_outline_rounded,
+                        color: AppColors.danger, size: 20),
+                    title: const Text('清除学习记录',
+                        style:
+                            TextStyle(color: AppColors.danger, fontSize: 14)),
+                    onTap: () => _confirmReset(context),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 20),
+            const Center(
+              child: Text(
+                '开物实验室 v1.0.0 · 全部功能永久免费',
+                style: TextStyle(color: AppColors.textFaint, fontSize: 11.5),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _confirmReset(BuildContext context) {
+    showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: AppColors.bgCard,
+        title: const Text('清除学习记录',
+            style: TextStyle(color: AppColors.text, fontSize: 16)),
+        content: const Text(
+          '会清除你的实验进度、答题记录与收藏，且无法恢复。确定要继续吗？',
+          style: TextStyle(color: AppColors.textDim, fontSize: 13, height: 1.6),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: const Text('取消'),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: AppColors.danger),
+            onPressed: () {
+              context.read<AppState>().resetAll();
+              Navigator.of(ctx).pop();
+            },
+            child: const Text('确定清除'),
+          ),
+        ],
+      ),
+    );
+  }
+}

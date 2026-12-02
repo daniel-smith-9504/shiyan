@@ -284,8 +284,8 @@ class PhotosynthesisModel extends SimModel {
 /// 遗传与性状分离
 class GeneticsModel extends SimModel {
   int _gen = 0;
-  int _aa = 0;
-  int _Aa = 0;
+  int _aa = 1;
+  int _Aa = 1;
   int _aa2 = 0;
 
   @override

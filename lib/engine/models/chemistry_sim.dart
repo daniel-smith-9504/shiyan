@@ -287,23 +287,29 @@ class ReactionModel extends SimModel {
   @override
   void step(double dt) {
     final h = math.min(dt, 0.05);
-    final k = _reactivity[_metal];
-    if (k <= 0) return;
-    // 速率随浓度降低而减慢
-    final conc = math.max(0, 1 - _total / _acid);
-    _rate = k * conc;
-    final d = math.min(_rate * h, _acid - _total);
+    final rate = _instantRate;
+    if (rate <= 0) return;
+    _rate = rate;
+    final d = math.min(rate * h, _acid - _total);
     _total += d;
     // Zn/Mg/Fe 各 1 mol 产生 1 mol H2（按 65/24/56 g 对应）
     const molPerGram = [0.0154, 0.0417, 0.0179, 0.0];
     _h2 += d * molPerGram[_metal] * 22.4;
   }
 
+  /// 瞬时反应速率：随盐酸浓度降低而减慢
+  double get _instantRate {
+    final k = _reactivity[_metal];
+    if (k <= 0) return 0;
+    final conc = math.max(0.0, 1 - _total / _acid);
+    return k * conc;
+  }
+
   @override
   SimSnapshot get snapshot {
     return SimSnapshot(
       numbers: {
-        'rate': _rate,
+        'rate': _instantRate,
         'reacted': _total,
         'h2': _h2,
         'acid': _acid,
