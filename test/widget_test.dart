@@ -4,12 +4,18 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kaiwu_lab/content/catalog.dart';
 import 'package:kaiwu_lab/content/modules.dart';
 import 'package:kaiwu_lab/domain/models.dart';
+import 'package:kaiwu_lab/engine/models/bio_extra.dart';
 import 'package:kaiwu_lab/engine/models/bio_sim.dart';
+import 'package:kaiwu_lab/engine/models/chemistry_extra.dart';
 import 'package:kaiwu_lab/engine/models/chemistry_sim.dart';
 import 'package:kaiwu_lab/engine/models/electricity.dart';
+import 'package:kaiwu_lab/engine/models/electricity_extra.dart';
 import 'package:kaiwu_lab/engine/models/mechanics.dart';
+import 'package:kaiwu_lab/engine/models/mechanics_extra.dart';
 import 'package:kaiwu_lab/engine/models/misc.dart';
 import 'package:kaiwu_lab/engine/models/optics.dart';
+import 'package:kaiwu_lab/engine/models/optics_extra.dart';
+import 'package:kaiwu_lab/engine/models/tech_extra.dart';
 import 'package:kaiwu_lab/engine/models/thermal.dart';
 import 'package:kaiwu_lab/engine/numeric.dart';
 import 'package:material_ui/material_ui.dart';
@@ -233,10 +239,12 @@ void main() {
       expect(m.snapshot.series.length, greaterThan(3));
     });
 
-    test('天平平衡判定', () {
+    test('天平需先调节平衡螺母', () {
       final m = BalanceModel();
       m.setParam('left', 50);
       m.setParam('right', 50);
+      expect(m.snapshot.text('conclusion'), contains('下沉'));
+      m.actions.firstWhere((a) => a.label == '调节平衡螺母').run();
       expect(m.snapshot.text('conclusion'), contains('平衡'));
     });
 
@@ -300,6 +308,121 @@ void main() {
       m.setParam('v', 50);
       m.setParam('m', 54.5);
       expect(m.snapshot.number('rho'), closeTo(1.09, 0.001));
+    });
+
+    test('液体压强 p = ρgh', () {
+      final m = PressureModel();
+      m.setParam('h', 0.5);
+      m.setParam('rho', 1000);
+      expect(m.snapshot.number('pressure'), closeTo(1000 * 9.8 * 0.5, 0.01));
+    });
+
+    test('滑动摩擦力 f = μN', () {
+      final m = FrictionModel();
+      m.setParam('n', 40);
+      m.setParam('mu', 0.5);
+      expect(m.snapshot.number('friction'), closeTo(20, 0.001));
+    });
+
+    test('斜面机械效率随摩擦减小而提高', () {
+      final m = InclineModel();
+      m.setParam('h', 0.6);
+      m.setParam('l', 1.2);
+      m.setParam('g', 20);
+      m.setParam('mu', 0.1);
+      final withFriction = m.snapshot.number('efficiency');
+      expect(withFriction, lessThan(100));
+      expect(withFriction, closeTo(85, 1));
+      m.setParam('mu', 0);
+      expect(m.snapshot.number('efficiency'), greaterThan(withFriction));
+    });
+
+    test('追及问题：t = Δx/(v₂−v₁)', () {
+      final m = ChaseModel();
+      m.setParam('v1', 20);
+      m.setParam('v2', 25);
+      m.setParam('gap', 100);
+      expect(m.snapshot.number('time'), closeTo(20, 0.01));
+    });
+
+    test('匀变速运动：x = v₀t + ½at²', () {
+      final m = UniformMotionModel();
+      m.setParam('v0', 0);
+      m.setParam('a', 2);
+      m.actions.first.run();
+      for (var i = 0; i < 100; i++) {
+        m.step(0.05);
+      }
+      expect(m.snapshot.number('x'), closeTo(25, 1.0));
+    });
+
+    test('库仑定律 F = kq1q2/r²', () {
+      final m = CoulombModel();
+      m.setParam('q1', 2);
+      m.setParam('q2', 2);
+      m.setParam('r', 0.5);
+      expect(m.snapshot.number('force'), closeTo(9e9 * 4e-12 / 0.25, 0.01));
+    });
+
+    test('物质的量 n = m/M', () {
+      final m = MoleModel();
+      m.setParam('mass', 36.5);
+      m.setParam('molar', 36.5);
+      expect(m.snapshot.number('n'), closeTo(1, 0.001));
+    });
+
+    test('物质的量浓度 c = n/V', () {
+      final m = ConcentrationModel();
+      m.setParam('c', 0.5);
+      m.setParam('v', 0.2);
+      m.setParam('molarMass', 40);
+      expect(m.snapshot.number('n'), closeTo(0.1, 0.001));
+      expect(m.snapshot.number('mass'), closeTo(4, 0.01));
+    });
+
+    test('自由组合定律：AaBb 自交为 9 : 3 : 3 : 1', () {
+      final m = DihybridModel();
+      m.setParam('gen', 0);
+      final s = m.snapshot;
+      expect(s.number('dominant'), closeTo(9, 0.001));
+      expect(s.number('recessive'), closeTo(1, 0.001));
+    });
+
+    test('种群 S 型增长不会超过环境容纳量', () {
+      final m = PopulationModel();
+      m.setParam('type', 1);
+      m.setParam('k', 500);
+      m.actions.first.run();
+      for (var i = 0; i < 400; i++) {
+        m.step(0.05);
+      }
+      expect(m.snapshot.number('population'), lessThan(500));
+      expect(m.snapshot.number('population'), greaterThan(300));
+    });
+
+    test('酶在最适温度附近活性最高', () {
+      final m = EnzymeModel();
+      m.setParam('temp', 37);
+      m.setParam('ph', 6.5);
+      final best = m.snapshot.number('activity');
+      m.setParam('temp', 80);
+      expect(m.snapshot.number('activity'), lessThan(best));
+    });
+
+    test('双缝干涉条纹间距 Δx = Lλ/d', () {
+      final m = InterferenceModel();
+      m.setParam('lambda', 600);
+      m.setParam('d', 0.2);
+      m.setParam('l', 1.0);
+      expect(m.snapshot.number('spacing'), closeTo(3.0, 0.01));
+    });
+
+    test('齿轮传动比 i = z2/z1', () {
+      final m = GearModel();
+      m.setParam('z1', 20);
+      m.setParam('z2', 40);
+      expect(m.snapshot.number('ratio'), closeTo(2, 0.001));
+      expect(m.snapshot.number('speed'), closeTo(60, 0.01));
     });
   });
 
@@ -399,6 +522,33 @@ void main() {
         SensorModel(),
         ElectrolysisModel(),
         InertiaModel(),
+        PressureModel(),
+        FrictionModel(),
+        InclineModel(),
+        ChaseModel(),
+        UniformMotionModel(),
+        ReflectionModel(),
+        MirrorModel(),
+        DispersionModel(),
+        InterferenceModel(),
+        CoulombModel(),
+        RheostatModel(),
+        ResistMeasureModel(),
+        ElectricFieldModel(),
+        MoleModel(),
+        ConcentrationModel(),
+        RedoxModel(),
+        EquilibriumModel(),
+        RateModel(),
+        MeiosisModel(),
+        DihybridModel(),
+        PopulationModel(),
+        CarbonCycleModel(),
+        EnzymeModel(),
+        InfraredModel(),
+        LightControlModel(),
+        TrussModel(),
+        GearModel(),
       ];
       final recorder = PictureRecorder();
       final canvas = Canvas(recorder);

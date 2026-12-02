@@ -13,7 +13,7 @@ class PendulumModel extends SimModel {
   double _angle = 30;
   double _gravity = 9.8;
   double _omega = 0;
-  double _theta = 0;
+  double _theta = 30 * math.pi / 180;
   final List<double> _periods = [];
 
   @override
@@ -73,8 +73,8 @@ class PendulumModel extends SimModel {
       _theta = _theta.sign * 3.2;
       _omega = 0;
     }
-    // 周期：连续两次同向过零的时间间隔
-    if (_omega > 0 && _theta <= 0) {
+    // 周期：连续两次向上穿越平衡位置（θ 由负变正）之间的时间
+    if (_lastTheta < 0 && _theta >= 0 && _omega > 0) {
       final t = _simTime;
       if (_lastZero > 0) {
         final p = t - _lastZero;
@@ -85,10 +85,12 @@ class PendulumModel extends SimModel {
       }
       _lastZero = t;
     }
+    _lastTheta = _theta;
   }
 
   double _simTime = 0;
   double _lastZero = 0;
+  double _lastTheta = 0;
 
   @override
   void stepTime(double dt) {
@@ -284,6 +286,7 @@ class SpringModel extends SimModel {
         'period': t,
         'frequency': f,
         'energy': 0.5 * _k * _x * _x + 0.5 * _mass * _v * _v,
+        'time': _time,
       },
       texts: {
         'formula': 'T = 2π√(m/k)，f = 1/T',
@@ -461,6 +464,9 @@ class ProjectileModel extends SimModel {
         'flightTime': tFly,
         'range': range,
         'maxHeight': _height + _speed * _speed * math.sin(a) * math.sin(a) / (2 * _g),
+        'speed': _speed,
+        'height': _height,
+        'angle': _angle,
       },
       texts: {
         'formula': 'x = v0 cosθ·t，y = v0 sinθ·t − ½gt²',
@@ -585,7 +591,7 @@ class LeverModel extends SimModel {
     final m2 = _f2 * _l2;
     final balance = (m1 - m2).abs() < 0.5;
     return SimSnapshot(
-      numbers: {'m1': m1, 'm2': m2, 'f1': _f1, 'f2': _f2},
+      numbers: {'m1': m1, 'm2': m2, 'f1': _f1, 'f2': _f2, 'l1': _l1, 'l2': _l2},
       texts: {
         'formula': '杠杆平衡条件：F₁L₁ = F₂L₂',
         'conclusion': balance

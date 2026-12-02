@@ -81,6 +81,9 @@ class CircuitModel extends SimModel {
         'u1': u1,
         'u2': u2,
         'p': _v * i,
+        'r1': _r1,
+        'r2': _r2,
+        'v': _v,
       },
       texts: {
         'formula': _series ? '串联 R = R₁ + R₂，I 相同' : '并联 R = R₁R₂/(R₁+R₂)，U 相同',
@@ -356,7 +359,7 @@ class PowerModel extends SimModel {
     final ui = _u * _u / _r;
     final i2r = _i * _i * _r;
     return SimSnapshot(
-      numbers: {'p': p, 'ui': ui, 'i2r': i2r, 'w': p / 60},
+      numbers: {'p': p, 'ui': ui, 'i2r': i2r, 'w': p / 60, 'u': _u, 'i': _i, 'r': _r},
       texts: {
         'formula': 'P = UI = I2R = U2/R',
         'conclusion': '用电器的电功率为 ${Num.f(p, digits: 2)} W',

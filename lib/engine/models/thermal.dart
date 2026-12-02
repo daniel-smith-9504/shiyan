@@ -123,7 +123,7 @@ class SpecificHeatModel extends SimModel {
         'formula': 'Q = cmΔt，Δt = Q/(cm)',
         'conclusion': _heating
             ? '$_liquidName 已升温到 ${Num.f(_temp, digits: 1)} °C，继续加热观察'
-            : '升温到 60 °C 需要 ${Num.f(tTo60, digits: 1)} s（按当前条件）',
+            : '$_liquidName 升温到 60 °C 需要 ${Num.f(tTo60, digits: 1)} s（按当前条件）',
         'law': '相同质量、吸收相同热量时，比热容小的物质升温快',
       },
       series: _series,
@@ -228,7 +228,7 @@ class MeltingModel extends SimModel {
     final h = math.min(dt, 0.05);
     _t += h;
     if (_heating) {
-      const power = 400.0;
+      const power = 1000.0;
       _heat += power * h;
       if (_temp < 48.3) {
         _temp += power * h / (_mass / 1000 * 2000) * 2;

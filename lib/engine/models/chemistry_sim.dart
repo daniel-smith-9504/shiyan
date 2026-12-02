@@ -9,14 +9,20 @@ import '../numeric.dart';
 
 /// 天平称量
 class BalanceModel extends SimModel {
-  double _massLeft = 52.4;
-  double _massRight = 52.4;
+  /// 左盘：待称的药品
+  double _massLeft = 0;
+  /// 右盘：砝码
+  double _massRight = 0;
+  /// 游码示数
+  double _rider = 0;
+  /// 平衡螺母的补偿量：未调节时横梁不平衡
+  double _nut = 0.8;
 
   @override
   List<SimControl> get controls => [
         SimControl(
           key: 'left',
-          label: '左盘质量',
+          label: '左盘药品质量',
           min: 0,
           max: 100,
           value: _massLeft,
@@ -25,10 +31,19 @@ class BalanceModel extends SimModel {
         ),
         SimControl(
           key: 'right',
-          label: '右盘质量',
+          label: '右盘砝码质量',
           min: 0,
           max: 100,
           value: _massRight,
+          unit: 'g',
+          step: 0.1,
+        ),
+        SimControl(
+          key: 'rider',
+          label: '游码示数',
+          min: 0,
+          max: 5,
+          value: _rider,
           unit: 'g',
           step: 0.1,
         ),
@@ -36,8 +51,14 @@ class BalanceModel extends SimModel {
 
   @override
   void setParam(String key, double value) {
-    if (key == 'left') _massLeft = value;
-    if (key == 'right') _massRight = value;
+    switch (key) {
+      case 'left':
+        _massLeft = value;
+      case 'right':
+        _massRight = value;
+      case 'rider':
+        _rider = value;
+    }
   }
 
   @override
@@ -46,22 +67,41 @@ class BalanceModel extends SimModel {
           label: '调节平衡螺母',
           icon: Icons.tune_rounded,
           primary: true,
-          run: () {},
+          run: () => _nut = 0,
         ),
-        SimAction(label: '去皮', icon: Icons.backspace_outlined, run: () {}),
+        SimAction(
+          label: '去皮',
+          icon: Icons.backspace_outlined,
+          run: () {
+            _massLeft = 0;
+            _massRight = 0;
+            _rider = 0;
+            _nut = 0;
+          },
+        ),
       ];
+
+  /// 左右两边的质量差：正数表示左盘下沉
+  double get _diff => _massLeft - _massRight - _rider - _nut;
 
   @override
   SimSnapshot get snapshot {
-    final diff = _massLeft - _massRight;
+    final diff = _diff;
+    final balanced = diff.abs() < 0.05;
     return SimSnapshot(
-      numbers: {'left': _massLeft, 'right': _massRight, 'diff': diff},
+      numbers: {
+        'left': _massLeft,
+        'right': _massRight,
+        'rider': _rider,
+        'diff': diff,
+        'mass': _massRight + _rider,
+      },
       texts: {
-        'formula': 'm左 = m右 + 游码示数',
-        'conclusion': diff.abs() < 0.05
-            ? '天平已平衡'
-            : (diff > 0 ? '左盘下沉，应调节平衡螺母或移动游码' : '右盘下沉，应调节平衡螺母或移动游码'),
-        'law': '使用天平时必须先调平衡：把游码移到标尺零刻度，调节平衡螺母使横梁平衡',
+        'formula': 'm左 = m右 + m游码',
+        'conclusion': balanced
+            ? '天平已平衡，测得质量为 ${Num.f(_massRight + _rider, digits: 1)} g'
+            : (diff > 0 ? '左盘下沉，请加砝码或移动游码' : '右盘下沉，请调节螺母使其水平'),
+        'law': '使用天平时必须先调平：把游码移到标尺零刻度，调节平衡螺母使横梁水平',
       },
     );
   }
@@ -71,7 +111,7 @@ class BalanceModel extends SimModel {
     LabPaint.panel(canvas, size);
     final cx = size.width * 0.5;
     final beamY = size.height * 0.34;
-    final tilt = ((_massLeft - _massRight) / 20).clamp(-0.12, 0.12);
+    final tilt = (_diff / 20).clamp(-0.12, 0.12);
     final halfW = size.width * 0.34;
     final d = Offset(halfW * math.sin(tilt), halfW * math.cos(tilt));
     final l = Offset(cx - d.dx, beamY - d.dy);
@@ -98,11 +138,14 @@ class BalanceModel extends SimModel {
     // 游码标尺
     final rulerRect = Rect.fromLTWH(cx - halfW * 0.6, beamY - 14, halfW * 1.2, 10);
     LabPaint.ruler(canvas, rulerRect, divisions: 10, color: AppColors.chartAxis);
-    LabPaint.label(canvas, '游码', Offset(cx + 12, beamY - 20),
-        color: AppColors.info, size: 10, left: true);
+    final riderX = rulerRect.left + rulerRect.width * (_rider / 5);
+    LabPaint.rect(canvas, Rect.fromLTWH(riderX - 4, beamY - 18, 8, 14),
+        Paint()..color = AppColors.info);
+    LabPaint.label(canvas, '游码', Offset(riderX, beamY - 24),
+        color: AppColors.info, size: 10, center: true);
     LabPaint.readout(canvas, '左盘', '${Num.f(_massLeft, digits: 1)} g',
         at: Offset(size.width * 0.03, size.height * 0.06), accent: AppColors.warning);
-    LabPaint.readout(canvas, '右盘', '${Num.f(_massRight, digits: 1)} g',
+    LabPaint.readout(canvas, '右盘 + 游码', '${Num.f(_massRight + _rider, digits: 1)} g',
         at: Offset(size.width * 0.03, size.height * 0.22), accent: AppColors.info);
   }
 
@@ -183,6 +226,7 @@ class SolutionModel extends SimModel {
       },
       texts: {
         'formula': '溶质质量分数 = m(溶质) / m(溶液) × 100%',
+        'state': _stirProgress >= 1 ? '已完全溶解' : '溶解中',
         'conclusion': _stirProgress >= 1
             ? '配制完成，溶液的溶质质量分数为 ${Num.f(w * 100, digits: 1)}%'
             : '尚未完全溶解，请搅拌',
@@ -314,6 +358,7 @@ class ReactionModel extends SimModel {
         'reacted': _total,
         'h2': _h2,
         'acid': _acid,
+        'metal': _metal.toDouble(),
       },
       texts: {
         'formula': 'Zn + 2HCl = ZnCl₂ + H₂↑',

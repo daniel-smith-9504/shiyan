@@ -339,7 +339,7 @@ class FocalLengthModel extends SimModel {
     final v = _screen - _lens;
     final f = (u * v) / (u + v);
     return SimSnapshot(
-      numbers: {'u': u, 'v': v, 'f': f},
+      numbers: {'u': u, 'v': v, 'f': f, 'lens': _lens, 'screen': _screen},
       texts: {
         'formula': '1/f = 1/u + 1/v',
         'conclusion': _aligned

@@ -30,6 +30,15 @@ class StepBuilder {
     return this;
   }
 
+  /// 完成条件：[key] 达到 [value]，容差为绝对值
+  StepBuilder whenNear(String key, double value, double tolerance) {
+    done = (s) {
+      if (!s.numbers.containsKey(key)) return false;
+      return (s.numbers[key]! - value).abs() <= tolerance;
+    };
+    return this;
+  }
+
   /// 完成条件：[key] 大于等于 [value]
   StepBuilder atLeast(String key, double value) {
     done = (s) => (s.numbers[key] ?? double.negativeInfinity) >= value;

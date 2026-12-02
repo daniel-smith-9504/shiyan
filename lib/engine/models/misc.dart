@@ -227,7 +227,7 @@ class BuoyancyModel extends SimModel {
     final g = _m / 1000 * 9.8;
     final state = g > f ? '下沉' : (g < f ? '上浮' : '悬浮');
     return SimSnapshot(
-      numbers: {'f': f, 'g': g, 'ratio': f / g},
+      numbers: {'f': f, 'g': g, 'ratio': f / g, 'v': _v, 'm': _m},
       texts: {
         'formula': 'F浮 = ρ液gV排，G = mg',
         'conclusion': '浮力 ${Num.f(f, digits: 2)} N，重力 ${Num.f(g, digits: 2)} N，物体将$state',

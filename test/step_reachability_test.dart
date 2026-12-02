@@ -1,0 +1,384 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:kaiwu_lab/content/catalog.dart';
+
+/// 步骤可达性测试：为每个实验预设一段「用户操作序列」，
+/// 按顺序执行后，每一步的完成条件都必须为真。
+///
+/// 这样可以保证学生真的能把每一步做完，不会出现卡死的步骤。
+void main() {
+  group('实验步骤可达性', () {
+    for (final exp in Catalog.experiments) {
+      test('${exp.id} 的每一步都能被完成', () {
+        final script = _scripts[exp.id];
+        if (script == null) return; // 未预设序列的实验跳过
+        final factory = exp.modelFactory;
+        expect(factory, isNotNull, reason: '${exp.id} 缺少仿真装置');
+
+        final model = factory!() as dynamic;
+        for (var i = 0; i < exp.steps.length; i++) {
+          final step = exp.steps[i];
+          final ops = script[i];
+          for (final op in ops) {
+            if (op is ParamOp) {
+              model.setParam(op.key, op.value);
+            } else if (op is ActionOp) {
+              final actions = model.actions as List;
+              final action =
+                  actions.firstWhere((a) => a.label == op.label);
+              action.run();
+            } else if (op is TicksOp) {
+              for (var t = 0; t < op.count; t++) {
+                model.step(0.02);
+                model.stepTime(0.02);
+              }
+            }
+          }
+          final ok = step.done?.call(model.snapshot) ?? false;
+          expect(ok, isTrue,
+              reason: '${exp.id} 第 ${i + 1} 步「${step.title}」无法完成');
+        }
+      });
+    }
+  });
+}
+
+/// 参数设置操作
+class ParamOp {
+  const ParamOp(this.key, this.value);
+  final String key;
+  final double value;
+}
+
+/// 点击按钮操作
+class ActionOp {
+  const ActionOp(this.label);
+  final String label;
+}
+
+/// 推进仿真若干步
+class TicksOp {
+  const TicksOp(this.count);
+  final int count;
+}
+
+ParamOp _p(String key, double value) => ParamOp(key, value);
+ActionOp _a(String label) => ActionOp(label);
+TicksOp _t(int count) => TicksOp(count);
+
+/// 每个实验的「用户操作序列」，按步骤一一对应
+final Map<String, List<List<Object>>> _scripts = {
+  // ── 初中物理：原有实验 ──
+  'phy-pendulum': [
+    [_p('length', 1.0)],
+    [_t(30)],
+    [_t(300)],
+    [_p('length', 2.0)],
+    [_p('gravity', 1.6)],
+  ],
+  'phy-spring': [
+    [_p('mass', 0.5), _p('k', 20.0)],
+    [_a('释放振子'), _t(5)],
+    [],
+    [_p('k', 40.0)],
+  ],
+  'phy-projectile': [
+    [_p('speed', 20.0)],
+    [_a('发射'), _t(10)],
+    [],
+    [_p('angle', 45.0)],
+  ],
+  'phy-lever': [
+    [_p('f1', 40.0), _p('l1', 2.0)],
+    [],
+    [_p('l2', 3.0)],
+  ],
+  'phy-buoyancy': [
+    [_p('v', 100.0)],
+    [_a('放入水中')],
+    [_p('m', 200.0)],
+  ],
+  'phy-inertia': [
+    [],
+    [_a('快速拉动')],
+  ],
+  'phy-density': [
+    [_p('m', 30.0)],
+    [_p('m', 54.5)],
+    [_p('v', 50.0)],
+    [],
+  ],
+  'phy-specific-heat': [
+    [_p('mass', 200.0), _p('power', 800.0)],
+    [_a('开始加热'), _t(60)],
+    [_a('停止加热'), _a('复位'), _p('substance', 1.0)],
+    [],
+  ],
+  'phy-melting': [
+    [_t(60)],
+    [],
+    [_t(1500)],
+  ],
+  'phy-joule': [
+    [_p('r', 10.0), _p('i', 1.0)],
+    [],
+    [_p('r', 20.0)],
+    [_p('i', 2.0)],
+  ],
+  'phy-lens': [
+    [_p('u', 45.0), _t(1)],
+    [_p('u', 20.0), _t(1)],
+    [_p('u', 15.0)],
+    [_p('u', 10.0), _t(1)],
+  ],
+  'phy-refraction': [
+    [_p('angle', 0.0)],
+    [_p('angle', 30.0)],
+    [_p('angle', 60.0)],
+  ],
+  'phy-focal-length': [
+    [_p('lens', 40.0), _p('screen', 70.0), _a('移动光源到同一高度')],
+    [],
+    [],
+  ],
+  'phy-circuit': [
+    [],
+    [_a('改为并联')],
+    [_p('r2', 30.0)],
+  ],
+  'phy-ohm': [
+    [_a('扫描电压'), _t(30)],
+    [_t(10)],
+    [_p('r', 20.0)],
+  ],
+  'phy-power': [
+    [_p('u', 220.0)],
+    [],
+    [_p('i', 0.2)],
+  ],
+  // ── 高中物理：原有实验 ──
+  'phy-senior-motion': [
+    [_t(120)],
+    [],
+  ],
+  'phy-senior-newton': [
+    [_p('k', 30.0)],
+    [],
+    [_p('mass', 1.0)],
+  ],
+  'phy-senior-electro': [
+    [],
+    [_a('改为并联')],
+  ],
+  'phy-induction': [
+    [_p('speed', 30.0)],
+    [_p('turns', 40.0)],
+    [],
+  ],
+  // ── 化学：原有实验 ──
+  'chem-balance': [
+    [_a('调节平衡螺母')],
+    [_p('left', 12.0)],
+    [_p('right', 11.6), _p('rider', 0.4)],
+  ],
+  'chem-solution': [
+    [_p('solute', 50.0), _p('water', 200.0)],
+    [],
+    [_a('搅拌'), _t(70)],
+    [],
+  ],
+  'chem-metal': [
+    [_p('metal', 1.0)],
+    [_p('metal', 0.0)],
+    [_p('metal', 2.0)],
+    [_p('metal', 3.0)],
+  ],
+  'chem-gas': [
+    [_p('v', 3.0)],
+    [_p('t', 50.0)],
+    [],
+  ],
+  // ── 生物：原有实验 ──
+  'bio-microscope': [
+    [_p('e', 1.0)],
+    [_p('o', 2.0)],
+    [_p('s', 0.0)],
+    [_p('o', 3.0)],
+  ],
+  'bio-photosynthesis': [
+    [_p('light', 0.8), _p('co2', 400.0), _p('temp', 25.0)],
+    [_p('light', 0.2)],
+    [_p('co2', 800.0)],
+    [_p('temp', 10.0)],
+  ],
+  'bio-genetics': [
+    [_p('gen', 0.0)],
+    [_p('gen', 1.0)],
+    [_p('gen', 2.0)],
+  ],
+  'bio-ecosystem': [
+    [_p('sun', 100.0)],
+    [],
+    [_p('sun', 200.0)],
+  ],
+  // ── 科技：原有实验 ──
+  'tech-ultrasonic': [
+    [_p('distance', 40.0)],
+    [_a('放下障碍物')],
+    [_p('distance', 60.0)],
+  ],
+  'tech-lever': [
+    [_p('l1', 3.0)],
+    [_p('l2', 0.5)],
+  ],
+  'tech-electrolysis': [
+    [_a('接通电源'), _t(3)],
+    [_t(3)],
+    [],
+  ],
+  // ── 初中物理：新增实验 ──
+  'phy-pressure': [
+    [_p('h', 0.5), _p('rho', 1000)],
+    [],
+    [_p('h', 1.0)],
+    [_p('rho', 13600)],
+  ],
+  'phy-friction': [
+    [_p('n', 20), _p('mu', 0.25)],
+    [_a('水平拉动木块')],
+    [_p('n', 40)],
+    [_p('mu', 0.5)],
+  ],
+  'phy-incline': [
+    [_p('g', 20), _p('h', 0.6)],
+    [],
+    [_p('mu', 0)],
+    [_p('l', 2.0)],
+  ],
+  'phy-reflection': [
+    [_p('angle', 0)],
+    [_p('angle', 40)],
+    [_p('mirror', 30)],
+  ],
+  'phy-mirror': [
+    [_p('dist', 30)],
+    [_p('dist', 50)],
+    [_p('dist', 70)],
+  ],
+  'phy-dispersion': [
+    [_p('angle', 50)],
+    [_p('angle', 65)],
+  ],
+  'phy-rheostat': [
+    [_p('v', 6), _p('rTotal', 20), _p('rUsed', 10)],
+    [_p('rUsed', 20)],
+    [_p('rUsed', 5)],
+  ],
+  // ── 科技 ──
+  'tech-truss': [
+    [_p('shape', 0)],
+    [_a('施加荷载')],
+    [_p('shape', 1), _a('施加荷载')],
+  ],
+  'tech-gear': [
+    [_p('z1', 20), _p('z2', 40)],
+    [],
+    [_p('z2', 20)],
+  ],
+  'tech-light-control': [
+    [_p('ambient', 0.2), _p('target', 0.6)],
+    [_a('打开台灯'), _t(60)],
+    [_p('ambient', 0.7)],
+  ],
+  'tech-infrared': [
+    [_p('distance', 30)],
+    [_a('放置障碍物')],
+    [_p('distance', 15)],
+  ],
+  // ── 高中物理 ──
+  'phy-senior-chase': [
+    [_p('v1', 20), _p('v2', 15), _p('gap', 100)],
+    [],
+    [_p('v2', 25)],
+  ],
+  'phy-senior-uniform': [
+    [_p('v0', 0), _p('a', 2)],
+    [_a('开始运动'), _t(60)],
+    [_t(60)],
+    [_p('a', 5)],
+  ],
+  'phy-senior-coulomb': [
+    [_p('q1', 2), _p('q2', 2), _p('r', 0.5)],
+    [],
+    [_p('r', 1.0)],
+    [_p('q1', 4), _p('q2', 4)],
+  ],
+  'phy-senior-field': [
+    [_p('q', 4), _p('x', 0.4)],
+    [],
+    [_p('x', 0.2)],
+    [_p('q', 8)],
+  ],
+  'phy-senior-interference': [
+    [_p('lambda', 600), _p('d', 0.2), _p('l', 1.0)],
+    [],
+    [_p('d', 0.1)],
+    [_p('lambda', 700)],
+  ],
+  // ── 高中化学 ──
+  'chem-mole': [
+    [_p('mass', 36), _p('molar', 36.5)],
+    [],
+    [_p('molar', 18)],
+  ],
+  'chem-concentration': [
+    [_p('c', 1.0), _p('v', 1.0)],
+    [],
+    [_p('v', 2.0)],
+    [],
+  ],
+  'chem-redox': [
+    [_p('reaction', 0)],
+    [_p('reaction', 1)],
+    [_p('reaction', 2)],
+  ],
+  'chem-rate': [
+    [_p('concentration', 1.0), _p('temp', 25)],
+    [_a('加入催化剂')],
+    [_p('concentration', 2.0)],
+    [_p('temp', 55)],
+  ],
+  'chem-equilibrium': [
+    [_a('加入催化剂')],
+    [_p('concentration', 2.0)],
+    [],
+  ],
+  // ── 高中生物 ──
+  'bio-dihybrid': [
+    [_p('gen', 0)],
+    [],
+    [_p('gen', 1)],
+  ],
+  'bio-meiosis': [
+    [_p('stage', 0)],
+    [_p('stage', 1)],
+    [_p('stage', 2)],
+  ],
+  'bio-population': [
+    [_p('type', 1), _p('k', 500)],
+    [_a('开始培养'), _t(60)],
+    [_p('k', 1000)],
+    [_p('type', 0)],
+  ],
+  'bio-enzyme': [
+    [_p('temp', 37), _p('ph', 7.0)],
+    [_a('加入淀粉酶')],
+    [_p('temp', 70)],
+    [_p('ph', 2.0)],
+  ],
+  'bio-carbon-cycle': [
+    [_p('pool', 0)],
+    [_p('pool', 1)],
+    [_p('pool', 2)],
+    [_p('pool', 3)],
+  ],
+};

@@ -70,6 +70,9 @@ class MicroscopeModel extends SimModel {
           'total': total.toDouble(),
           'field': (180 / total).toDouble(),
           'cells': (8 * total / 400).toDouble(),
+          'e': _eyepiece.toDouble(),
+          'o': _objective.toDouble(),
+          's': _slideIndex.toDouble(),
         },
         texts: {
           'slide': _slides[_slideIndex],
@@ -353,6 +356,7 @@ class GeneticsModel extends SimModel {
         'Aa': _aA.toDouble(),
         'aa2': _aa2.toDouble(),
         'dominant': dominant,
+        'gen': _gen.toDouble(),
       },
       texts: {
         'formula': 'Aa × Aa → AA : Aa : aa = 1 : 2 : 1',

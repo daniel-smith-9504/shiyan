@@ -7,6 +7,8 @@ import '../engine/models/misc.dart';
 import '../engine/models/optics.dart';
 import '../engine/models/thermal.dart';
 import 'builders.dart';
+import 'catalog_junior.dart';
+import 'catalog_senior.dart';
 
 /// 实验目录
 class Catalog {
@@ -46,6 +48,8 @@ class Catalog {
 }
 
 final List<Experiment> _experiments = [
+  ...juniorExperiments,
+  ...seniorExperiments,
   // ───────────────────────── 初中物理：运动和力 ─────────────────────────
   ExperimentBuilder(
     id: 'phy-pendulum',
@@ -68,7 +72,8 @@ final List<Experiment> _experiments = [
       .model(PendulumModel.new)
       .step(StepBuilder('调节摆长', '把摆长 L 设为 1.00 m，让小球静止在一边。')
           .withDetail('摆长是从悬点量到摆球球心的距离。')
-          .withHint('拖动「摆长 L」滑块。'))
+          .withHint('拖动「摆长 L」滑块。')
+          .when('length', 1.0))
       .step(StepBuilder('释放小球', '点击「发射」让小球摆动起来，观察它经过最低点的时刻。')
           .whenText('conclusion', (t) => t.contains('继续摆动') || t.contains('吻合')))
       .step(StepBuilder('记录周期', '连续测量 12 个完整周期，取平均值。')
@@ -219,7 +224,8 @@ final List<Experiment> _experiments = [
       .step(StepBuilder('计算浮力', '用 F浮 = G − F拉 求出浮力。')
           .atLeast('f', 0.1))
       .step(StepBuilder('判断沉浮', '改变物块密度，观察它是上浮、下沉还是悬浮。')
-          .whenDone((s) => s.text('conclusion').isNotEmpty))
+          .withHint('把「物体质量 m」调到 200 g 以上，物块就会下沉。')
+          .whenText('conclusion', (t) => t.contains('下沉')))
       .question(QuestionBuilder('浮力的大小等于', QuestionType.singleChoice)
           .choice(['物体在空气中的重力', '物体排开液体所受的重力', '物体的重力减去浮力', '液体的重力'], [1],
               why: '这就是阿基米德原理 F浮 = ρ液gV排 = G排。')
@@ -320,7 +326,8 @@ final List<Experiment> _experiments = [
       .step(StepBuilder('加热并记录', '点击「开始加热」，记录升到 60 °C 所需的时间。')
           .atLeast('time', 1.0))
       .step(StepBuilder('切换食用油', '复位后把液体换成食用油，其他条件不变。')
-          .whenDone((s) => s.text('slide').isEmpty || true))
+          .withHint('把「液体种类」切换到食用油。')
+          .whenText('conclusion', (t) => t.contains('食用油')))
       .step(StepBuilder('比较结论', '比较两种液体升温到 60 °C 的时间。')
           .whenDone((s) => s.text('conclusion').contains('需要')))
       .question(QuestionBuilder('相同质量的水和食用油吸收相同热量，升温较多的是', QuestionType.singleChoice)
