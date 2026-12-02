@@ -25,6 +25,9 @@ class AppColors {
   /// 分隔线
   static const Color divider = Color(0xFF27384F);
 
+  /// 图表坐标轴
+  static const Color chartAxis = Color(0xFF5B7290);
+
   /// 主要文字
   static const Color text = Color(0xFFE8EEF7);
 

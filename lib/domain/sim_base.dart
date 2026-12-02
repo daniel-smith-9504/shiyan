@@ -81,6 +81,9 @@ abstract class SimModel {
   /// 推进仿真
   void step(double dt) {}
 
+  /// 推进仿真时钟（用于计时类读数）
+  void stepTime(double dt) {}
+
   /// 绘制装置
   void paint(Canvas canvas, Size size) {}
 
