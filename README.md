@@ -1,17 +1,86 @@
-# kaiwu_lab
+# 开物实验室
 
-A new Flutter project.
+面向中学生的**免费虚拟实验室**，覆盖物理 / 化学 / 生物 / 科技四个学科。每个实验都是一个可交互的 Canvas 装置，配有分步引导、实时读数与配套练习题。
 
-## Getting Started
+**全部功能永久免费**，没有任何付费点或付费墙。
 
-This project is a starting point for a Flutter application.
+---
 
-A few resources to get you started if this is your first Flutter project:
+## 功能一览
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+| 能力 | 说明 |
+| --- | --- |
+| 可交互实验 | 30 个实验，27 种仿真装置，全部用 `CustomPainter` 手写绘制 |
+| 分步引导 | 每个实验有明确的步骤目标，达成条件才解锁下一步 |
+| 实时读数 | 装置随参数变化实时更新数值、曲线与结论 |
+| 配套练习 | 108 道题，覆盖单选 / 多选 / 判断 / 填空 / 计算五种题型 |
+| 学习记录 | 进度、答题记录、错题本、收藏，全部本地持久化 |
+| 知识模块 | 17 个模块，按学段（初中 / 高中）与学科组织 |
+| 跨平台 | Web / Android，单一代码库 |
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## 学科与实验分布
+
+- **物理 · 初中**：单摆、弹簧振子、平抛、杠杆、浮力、惯性、密度、比热容、晶体熔化、焦耳定律、凸透镜成像、光的折射、焦距测定、串并联电路、I-U 图像、电功率
+- **物理 · 高中**：运动学图像、牛顿第二定律、闭合电路、电磁感应
+- **化学**：托盘天平、溶液配制、金属与酸反应、气体状态
+- **生物**：显微镜、光合作用、遗传分离定律、生态系统能量流动
+- **科技**：超声波测距、杠杆应用、水的电解
+
+## 技术栈
+
+- **Flutter 3.50** / Dart 3.14，单一代码库覆盖 Web 与 Android
+- **状态管理**：`provider` + `ChangeNotifier`
+- **本地存储**：`shared_preferences`（JSON 序列化，带容错回退）
+- **仿真引擎**：自研 `SimModel` 基类 + `LabPaint` 画布工具库
+- **字体**：内置文泉驿微米黑（`assets/fonts/KaiwuSans.ttf`），保证中文在任何设备一致显示
+
+## 项目结构
+
+```
+lib/
+├── core/          主题、配色、本地存储
+├── domain/        领域模型与仿真基类
+├── engine/        仿真引擎
+│   ├── numeric.dart       数值工具（有效数字、线性/多元拟合）
+│   ├── lab_paint.dart     画布绘制工具库
+│   └── models/            各学科仿真装置
+├── content/       内容层：模块、实验构造器 DSL、实验目录
+├── state/         全局状态与学习建议
+├── ui/            页面与组件
+└── app.dart       应用外壳与底部导航
+```
+
+## 本地运行
+
+```bash
+flutter pub get
+flutter run              # 连接设备或模拟器
+flutter run -d chrome    # 浏览器
+```
+
+## 构建
+
+```bash
+flutter build web --release        # 产物在 build/web
+flutter build apk --release        # 产物在 build/app/outputs
+```
+
+## 测试
+
+```bash
+flutter test                        # 39 项单元测试
+flutter test tool/render_canvases.dart   # 把每个实验画布导出为 PNG 到 build/canvases/
+```
+
+测试覆盖实验目录完整性、题目合法性、每个仿真模型的物理/化学正确性、数值工具与序列化往返，以及**内置字体对界面全部字符的覆盖检查**（防止出现空白字形）。
+
+## 设计原则
+
+1. **全部免费**：没有付费点，也没有用付费墙限制免费功能。
+2. **先做后懂**：每个实验都是「操作 → 观察 → 结论」闭环，而不是只能看的动画。
+3. **数据可信**：模型按真实公式计算，读数与教材结论一致，并配有回归测试。
+4. **中文优先**：界面、读数、解析全中文，内置字体保证跨平台一致。
+
+## 许可
+
+课程内容与代码可自由用于教学用途。
