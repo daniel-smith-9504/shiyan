@@ -157,8 +157,9 @@ final Map<String, List<List<Object>>> _scripts = {
   ],
   // ── 高中物理：原有实验 ──
   'phy-senior-motion': [
-    [_t(120)],
+    [_a('开始运动'), _t(120)],
     [],
+    [_t(120)],
   ],
   'phy-senior-newton': [
     [_p('m', 1.0)],
@@ -166,8 +167,9 @@ final Map<String, List<List<Object>>> _scripts = {
     [_p('m', 2.0)],
   ],
   'phy-senior-electro': [
+    [_p('emf', 12.0), _p('r', 1.0), _p('load', 10.0)],
     [],
-    [_a('改为并联')],
+    [_p('load', 5.0)],
   ],
   'phy-induction': [
     [_p('speed', 30.0)],

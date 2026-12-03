@@ -3,9 +3,11 @@ import '../engine/models/bio_sim.dart';
 import '../engine/models/chemistry_sim.dart';
 import '../engine/models/electricity.dart';
 import '../engine/models/mechanics.dart';
+import '../engine/models/mechanics_extra.dart';
 import '../engine/models/misc.dart';
 import '../engine/models/newton_lab.dart';
 import '../engine/models/optics.dart';
+import '../engine/models/physics_batch3.dart';
 import '../engine/models/thermal.dart';
 import 'builders.dart';
 import 'catalog_batch3.dart';
@@ -681,11 +683,13 @@ final List<Experiment> _experiments = [
       .apparatus('打点计时器')
       .apparatus('纸带')
       .apparatus('电火花计时器')
-      .model(SpringModel.new)
-      .step(StepBuilder('采集数据', '通过实验观察运动过程中速度随时间的变化。')
+      .model(UniformMotionModel.new)
+      .step(StepBuilder('采集数据', '点击「开始运动」，让小车做匀加速运动，记录速度随时间的变化。')
           .atLeast('time', 1.0))
-      .step(StepBuilder('读取斜率', '从图像斜率读出加速度。')
-          .atLeast('period', 0.1))
+      .step(StepBuilder('读取斜率', '从 v-t 图像的斜率读出加速度。')
+          .atLeast('a', 0.5))
+      .step(StepBuilder('求位移', '用图像与时间轴围成的面积求位移。')
+          .atLeast('x', 1.0))
       .question(QuestionBuilder('v-t 图像与时间轴所围的面积表示', QuestionType.singleChoice)
           .choice(['加速度', '位移', '速度', '路程'], [1],
               why: 'v-t 图像下的面积在数值上等于位移。')
@@ -693,6 +697,14 @@ final List<Experiment> _experiments = [
       .question(QuestionBuilder('匀变速直线运动的 v-t 图像是一条', QuestionType.singleChoice)
           .choice(['平行于时间轴的直线', '倾斜的直线', '折线', '曲线'], [1],
               why: '匀变速运动速度随时间均匀变化，图像为倾斜直线。')
+          .knowledge('匀变速运动'))
+      .question(QuestionBuilder('v-t 图像的斜率表示', QuestionType.singleChoice)
+          .choice(['初速度', '加速度', '位移', '路程'], [1],
+              why: 'v-t 图像的斜率 dv/dt 即加速度。')
+          .knowledge('v-t 图像'))
+      .question(QuestionBuilder('物体做初速度 2 m/s、加速度 3 m/s² 的匀加速运动，3 s 末的速度是', QuestionType.numeric)
+          .numeric('11', tol: 0.05,
+              why: 'v = v0 + at = 2 + 3 × 3 = 11 m/s。')
           .knowledge('匀变速运动'))
       .build(),
 
@@ -757,11 +769,14 @@ final List<Experiment> _experiments = [
       .apparatus('电阻箱')
       .apparatus('电流表')
       .apparatus('电压表')
-      .model(CircuitModel.new)
-      .step(StepBuilder('串联测量', '在串联状态下改变外电阻，记录电流。')
-          .whenDone((s) => (s.numbers['current'] ?? 0) > 0))
-      .step(StepBuilder('并联对比', '切换为并联，比较电流变化。')
-          .whenText('conclusion', (t) => t.contains('并联')))
+      .model(SourceCircuitModel.new)
+      .step(StepBuilder('设定电源', '把电动势设为 12 V，内阻设为 1 Ω，外电阻设为 10 Ω。')
+          .when('emf', 12.0)
+          .when('r', 1.0))
+      .step(StepBuilder('测量路端电压', '改变外电阻，观察电流与路端电压的变化。')
+          .atLeast('current', 0.1))
+      .step(StepBuilder('减小外电阻', '把外电阻改小，观察电流增大、路端电压反而减小。')
+          .when('load', 5.0))
       .question(QuestionBuilder('闭合电路中，路端电压随外电阻增大而', QuestionType.singleChoice)
           .choice(['增大', '减小', '不变', '先增后减'], [0],
               why: 'U = E − Ir，r 一定时 I 随 R 增大而减小，故路端电压增大并趋近电动势 E。')
@@ -770,6 +785,10 @@ final List<Experiment> _experiments = [
       .question(QuestionBuilder('电源短路时，路端电压等于电源电动势。', QuestionType.trueFalse)
           .judge(false, why: '短路时电流极大，内电压 IR 内 接近电动势，路端电压趋近 0。')
           .level(2)
+          .knowledge('闭合电路欧姆定律'))
+      .question(QuestionBuilder('电动势 12 V、内阻 1 Ω 的电源接 5 Ω 外电阻时，电流为', QuestionType.numeric)
+          .numeric('2', tol: 0.05,
+              why: 'I = E/(R + r) = 12/(5 + 1) = 2 A。')
           .knowledge('闭合电路欧姆定律'))
       .build(),
 
