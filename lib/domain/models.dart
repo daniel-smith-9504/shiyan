@@ -15,6 +15,7 @@ enum Subject {
   physics('物理', Color(0xFF4C8DFF)),
   chemistry('化学', Color(0xFFFFB020)),
   biology('生物', Color(0xFF3DDC97)),
+  mathematics('数学', Color(0xFF7C6BFF)),
   technology('科技', Color(0xFFB07CFF));
 
   const Subject(this.label, this.color);

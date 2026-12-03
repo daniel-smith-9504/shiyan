@@ -246,6 +246,8 @@ class _ExploreCard extends StatelessWidget {
         return Icons.science_rounded;
       case Subject.biology:
         return Icons.biotech_rounded;
+      case Subject.mathematics:
+        return Icons.calculate_rounded;
       case Subject.technology:
         return Icons.memory_rounded;
     }

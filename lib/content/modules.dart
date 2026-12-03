@@ -121,6 +121,28 @@ class ContentModules {
       stage: GradeStage.senior,
       description: '生态系统结构、能量流动与碳循环',
     ),
+    // 数学
+    ModuleNode(
+      id: 'math-function',
+      title: '函数与图像',
+      subject: Subject.mathematics,
+      stage: GradeStage.junior,
+      description: '一次函数、反比例函数、图象变换',
+    ),
+    ModuleNode(
+      id: 'math-geometry',
+      title: '几何图形',
+      subject: Subject.mathematics,
+      stage: GradeStage.junior,
+      description: '三角形、勾股定理、圆与面积',
+    ),
+    ModuleNode(
+      id: 'math-stat',
+      title: '统计与概率',
+      subject: Subject.mathematics,
+      stage: GradeStage.senior,
+      description: '频数分布、平均数与中位数',
+    ),
     // 科技
     ModuleNode(
       id: 'tech-sensor',

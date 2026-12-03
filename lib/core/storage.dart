@@ -183,6 +183,8 @@ extension SubjectColor on Subject {
         return const Color(0xFFFFB020);
       case Subject.biology:
         return const Color(0xFF3DDC97);
+      case Subject.mathematics:
+        return const Color(0xFF7C6BFF);
       case Subject.technology:
         return const Color(0xFFB07CFF);
     }
