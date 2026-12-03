@@ -778,4 +778,134 @@ final Map<String, List<List<Object>>> _scripts = {
     [_p('a', 5.0)],
     [],
   ],
+  // ── 第四批扩充 ──
+  'phy-polarization': [
+    [_p('angle', 0.0)],
+    [_p('angle', 60.0)],
+    [_p('angle', 90.0)],
+  ],
+  'phy-induction-coil': [
+    [_p('turns', 20.0), _p('speed', 2.0)],
+    [_p('speed', 8.0)],
+    [_p('turns', 40.0)],
+  ],
+  'phy-heat-way': [
+    [_p('way', 0.0), _p('deltaT', 40.0)],
+    [_p('way', 1.0)],
+    [_p('way', 2.0)],
+  ],
+  'phy-boiling': [
+    [_p('pressure', 101.0)],
+    [_p('pressure', 60.0)],
+    [_p('pressure', 120.0)],
+  ],
+  'phy-fuel-heat': [
+    [_p('fuel', 0.0), _p('mass', 10.0)],
+    [_p('fuel', 1.0)],
+    [_p('fuel', 1.0), _p('mass', 40.0)],
+  ],
+  'phy-wheel-axle': [
+    [_p('radius', 10.0), _p('loadRadius', 4.0), _p('force', 50.0)],
+    [_p('loadRadius', 2.0)],
+    [],
+  ],
+  'phy-sound-property': [
+    [_p('property', 0.0), _p('value', 80.0)],
+    [_p('property', 1.0), _p('value', 90.0)],
+    [_p('property', 2.0)],
+  ],
+  'phy-friction-factor': [
+    [_p('pressure', 100.0), _p('roughness', 0.4)],
+    [_p('pressure', 300.0)],
+    [_p('factor', 2.0)],
+  ],
+  'phy-ke-pe': [
+    [_p('mass', 2.0), _p('speed', 0.0), _p('height', 3.0)],
+    [_p('speed', 4.0)],
+    [_p('mass', 4.0)],
+  ],
+  'phy-float-sink': [
+    [
+      _p('volume', 100.0),
+      _p('density', 800.0),
+      _p('liquidDensity', 1000.0),
+    ],
+    [_p('density', 7800.0)],
+    [_p('liquidDensity', 1200.0)],
+  ],
+  'chem-equation-balance': [
+    [_p('reaction', 0.0)],
+    [_p('reaction', 2.0)],
+    [_p('reaction', 4.0)],
+  ],
+  'chem-solution-prep': [
+    [_p('mode', 0.0), _p('volume', 100.0), _p('concentration', 1.0)],
+    [_p('mode', 1.0)],
+    [_p('volume', 500.0)],
+  ],
+  'chem-air-component': [
+    [_p('focus', 0.0)],
+    [_p('focus', 1.0)],
+    [_p('focus', 2.0)],
+  ],
+  'chem-metal-acid': [
+    [_p('metal', 0.0), _p('acid', 2.0), _p('temp', 20.0)],
+    [_p('metal', 2.0)],
+    [_p('metal', 0.0), _p('temp', 50.0)],
+  ],
+  'chem-solubility': [
+    [_p('substance', 0.0), _p('temp', 40.0)],
+    [_p('temp', 80.0)],
+    [_p('substance', 2.0)],
+  ],
+  'chem-mass-conservation-detail': [
+    [_p('view', 0.0)],
+    [_p('view', 1.0)],
+    [],
+  ],
+  'bio-respiration-detail': [
+    [_p('stage', 0.0), _p('oxygen', 100.0)],
+    [_p('stage', 2.0)],
+    [_p('oxygen', 10.0)],
+  ],
+  'bio-inheritance-probability': [
+    [_p('mode', 0.0), _p('p', 0.10)],
+    [_p('mode', 1.0)],
+    [_p('mode', 3.0)],
+  ],
+  'bio-energy-flow-detail': [
+    [_p('level', 0.0)],
+    [_p('level', 1.0)],
+    [_p('level', 2.0)],
+  ],
+  'bio-carbon-cycle-detail': [
+    [_p('focus', 0.0)],
+    [_p('focus', 1.0)],
+    [_p('focus', 2.0)],
+  ],
+  'bio-blood-gas': [
+    [_p('site', 0.0)],
+    [_p('site', 1.0)],
+    [],
+  ],
+  'bio-nerve-impulse': [
+    [_p('direction', 0.0), _p('time', 50.0)],
+    [_p('direction', 1.0)],
+    [],
+  ],
+  'tech-bridge-structure': [
+    [_p('type', 0.0), _p('span', 20.0), _p('load', 10.0)],
+    [_p('type', 1.0)],
+    [_p('span', 50.0)],
+  ],
+  'tech-stability': [
+    [_p('width', 20.0), _p('lean', 0.0)],
+    [_p('lean', 15.0)],
+    [_p('width', 50.0)],
+  ],
+  'tech-solar-cell': [
+    [_p('light', 800.0), _p('angle', 90.0)],
+    [_p('angle', 30.0)],
+    [_p('light', 1000.0)],
+  ],
 };

@@ -34,6 +34,13 @@ class ContentModules {
       stage: GradeStage.junior,
       description: '电流、电压、电阻、电功率',
     ),
+    ModuleNode(
+      id: 'phy-sound',
+      title: '声',
+      subject: Subject.physics,
+      stage: GradeStage.junior,
+      description: '声的产生与传播、音调与响度、噪声',
+    ),
     // 物理 · 高中
     ModuleNode(
       id: 'phy-junior-mech',

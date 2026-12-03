@@ -4,6 +4,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kaiwu_lab/content/catalog.dart';
 import 'package:kaiwu_lab/content/modules.dart';
 import 'package:kaiwu_lab/domain/models.dart';
+import 'package:kaiwu_lab/engine/models/batch4_chem_bio.dart';
+import 'package:kaiwu_lab/engine/models/batch4_physics.dart';
 import 'package:kaiwu_lab/engine/models/bio_extra.dart';
 import 'package:kaiwu_lab/engine/models/bio_more.dart';
 import 'package:kaiwu_lab/engine/models/bio_sim.dart';
@@ -623,6 +625,31 @@ void main() {
         CellDivisionModel(),
         SoundSensorModel(),
         AccelSensorModel(),
+        PolarizationModel(),
+        InductionCoilModel(),
+        HeatWayModel(),
+        BoilingModel(),
+        FuelHeatModel(),
+        WheelAxleModel(),
+        SoundPropertyModel(),
+        FrictionFactorModel(),
+        KineticEnergyModel(),
+        FloatSinkModel(),
+        EquationBalanceModel(),
+        SolutionPrepModel(),
+        AirComponentModel(),
+        MetalAcidModel(),
+        SolubilityModel(),
+        MassConservationDetailModel(),
+        CellRespirationDetailModel(),
+        InheritanceProbabilityModel(),
+        EnergyFlowDetailModel(),
+        CarbonCycleDetailModel(),
+        BloodGasModel(),
+        NerveImpulseModel(),
+        BridgeStructureModel(),
+        StabilityModel(),
+        SolarCellModel(),
       ];
       final recorder = PictureRecorder();
       final canvas = Canvas(recorder);

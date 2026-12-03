@@ -5,17 +5,14 @@ set -u
 cd /workspace/kaiwu_lab
 
 echo "[auto-push] 等待 GitHub 授权…"
-for i in $(seq 1 90); do
+for i in $(seq 1 540); do
   if gh auth status >/dev/null 2>&1; then
     echo "[auto-push] 授权成功，开始推送"
-    git push -u origin main
-    rc=$?
-    if [ $rc -eq 0 ]; then
+    if git push -u origin main; then
       echo "[auto-push] 推送完成"
       exit 0
     fi
-    echo "[auto-push] 推送失败（rc=$rc），稍后重试"
-    sleep 10
+    echo "[auto-push] 推送失败，稍后重试"
   fi
   sleep 10
 done
