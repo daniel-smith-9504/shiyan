@@ -334,8 +334,8 @@ final List<Experiment> _experiments = [
           .when('v', 50.0))
       .step(StepBuilder('计算密度', '用 ρ = m/V 算出密度并与标准值比较。')
           .whenDone((s) => (s.numbers['rho'] ?? 0) > 0))
-      .question(QuestionBuilder('某同学测得液体质量 54.5 g，体积 50 cm3，密度为', QuestionType.numeric)
-          .numeric('1.09', tol: 0.03, why: 'ρ = m/V = 54.5/50 = 1.09 g/cm3。')
+      .question(QuestionBuilder('某同学测得液体质量 54.5 g，体积 50 cm³，密度为', QuestionType.numeric)
+          .numeric('1.09', tol: 0.03, why: 'ρ = m/V = 54.5/50 = 1.09 g/cm³。')
           .knowledge('密度'))
       .question(QuestionBuilder('量筒读数时视线应', QuestionType.singleChoice)
           .choice(['俯视液面', '与凹液面最低处相平', '仰视液面', '任意'], [1],
@@ -375,8 +375,8 @@ final List<Experiment> _experiments = [
           .choice(['水', '食用油', '一样多', '无法判断'], [1],
               why: 'Q = cmΔT，c 小的升温多。食用油的比热容小于水。')
           .knowledge('比热容'))
-      .question(QuestionBuilder('水的比热容为 4.2×103 J/(kg·°C)，其物理意义是', QuestionType.singleChoice)
-          .choice(['1 kg 水温度升高 1 °C 需要吸收 4.2×103 J 热量', '1 kg 水温度升高 4.2 °C 需要吸收 1 J 热量', '1 kg 水吸收 4.2×103 J 热量温度升高 1 °C', '水的质量是 4.2×103 kg'], [0],
+      .question(QuestionBuilder('水的比热容为 4.2×10³ J/(kg·°C)，其物理意义是', QuestionType.singleChoice)
+          .choice(['1 kg 水温度升高 1 °C 需要吸收 4.2×10³ J 热量', '1 kg 水温度升高 4.2 °C 需要吸收 1 J 热量', '1 kg 水吸收 4.2×10³ J 热量温度升高 1 °C', '水的质量是 4.2×10³ kg'], [0],
               why: '比热容的单位是 J/(kg·°C)，表示质量 1 kg 的物质温度升高 1 °C 所吸收的热量。')
           .knowledge('比热容'))
       .build(),

@@ -29,7 +29,7 @@ class PressureModel extends SimModel {
           min: 600,
           max: 13600,
           value: _rho,
-          unit: 'kg/m3',
+          unit: 'kg/m³',
           step: 100,
         ),
       ];
@@ -63,22 +63,31 @@ class PressureModel extends SimModel {
     LabPaint.panel(canvas, size);
     final tank = Rect.fromLTWH(
         size.width * 0.24, size.height * 0.16, size.width * 0.34, size.height * 0.66);
-    LabPaint.beaker(canvas, tank, fillRatio: 0.78, liquid: AppColors.info);
-    // 深度标尺
-    final topY = tank.top + tank.height * 0.22;
-    final botY = tank.bottom - tank.height * 0.78;
-    final dy = botY - topY;
+    // 液面高度与深度 h 对应：容器满高代表 2 m
+    final fill = (_h / 2.0).clamp(0.03, 1.0);
+    LabPaint.beaker(canvas, tank, fillRatio: fill, liquid: AppColors.info);
+    // 水面与容器底
+    final topY = tank.bottom - tank.height * fill;
+    final botY = tank.bottom;
     LabPaint.dashed(canvas, Offset(tank.left - 8, topY), Offset(tank.right + 8, topY),
         color: AppColors.warning);
     LabPaint.dashed(canvas, Offset(tank.left - 8, botY), Offset(tank.right + 8, botY),
         color: AppColors.warning);
-    LabPaint.label(canvas, '深度 h', Offset(tank.left - 12, (topY + botY) / 2),
-        color: AppColors.warning, size: 11, right: true);
+    // 深度标尺：画在容器内左侧，避免与壁面压强箭头重叠
+    final dimX = tank.left + 13;
+    LabPaint.line(canvas, Offset(dimX, topY), Offset(dimX, botY),
+        color: AppColors.warning, width: 1.6);
+    for (final y in [topY, botY]) {
+      LabPaint.line(canvas, Offset(dimX - 5, y), Offset(dimX + 5, y),
+          color: AppColors.warning, width: 1.6);
+    }
+    LabPaint.label(canvas, '深度 h', Offset(dimX + 9, (topY + botY) / 2),
+        color: AppColors.warning, size: 11, left: true);
     // 壁面压强箭头
     final strength = (_p / 20000).clamp(0.05, 1.0);
+    final len = 14 + strength * 12;
     for (var i = 0; i < 4; i++) {
-      final y = topY + dy * (i + 1) / 5;
-      final len = 18 + strength * 26;
+      final y = topY + (botY - topY) * (i + 1) / 5;
       LabPaint.arrow(canvas, Offset(tank.left - 2, y), Offset(tank.left - 2 - len, y),
           color: AppColors.danger.withValues(alpha: 0.35 + strength * 0.5),
           width: 1.8);
@@ -90,7 +99,7 @@ class PressureModel extends SimModel {
         at: Offset(size.width * 0.04, size.height * 0.08), accent: AppColors.danger);
     LabPaint.readout(canvas, '深度 h', '${Num.f(_h, digits: 2)} m',
         at: Offset(size.width * 0.64, size.height * 0.08), accent: AppColors.warning);
-    LabPaint.readout(canvas, '密度 ρ', '${Num.f(_rho, digits: 0)} kg/m3',
+    LabPaint.readout(canvas, '密度 ρ', '${Num.f(_rho, digits: 0)} kg/m³',
         at: Offset(size.width * 0.64, size.height * 0.24), accent: AppColors.info);
   }
 

@@ -145,7 +145,7 @@ class DensityModel extends SimModel {
       numbers: {'rho': rho, 'v': _v, 'm': _m},
       texts: {
         'formula': 'ρ = m / V',
-        'conclusion': '该液体的密度为 ${Num.f(rho, digits: 3)} g/cm3',
+        'conclusion': '该液体的密度为 ${Num.f(rho, digits: 3)} g/cm³',
         'law': '密度是物质的一种特性，与质量和体积的大小无关',
       },
     );
@@ -168,7 +168,7 @@ class DensityModel extends SimModel {
     }
     LabPaint.readout(canvas, '质量 m', '${Num.f(_m, digits: 1)} g',
         at: Offset(size.width * 0.04, size.height * 0.08), accent: AppColors.warning);
-    LabPaint.readout(canvas, '密度 ρ', '${Num.f(_m / _v, digits: 3)} g/cm3',
+    LabPaint.readout(canvas, '密度 ρ', '${Num.f(_m / _v, digits: 3)} g/cm³',
         at: Offset(size.width * 0.04, size.height * 0.24), accent: AppColors.primary);
   }
 
@@ -191,7 +191,7 @@ class BuoyancyModel extends SimModel {
           min: 20,
           max: 500,
           value: _v,
-          unit: 'cm3',
+          unit: 'cm³',
           step: 5,
         ),
         SimControl(

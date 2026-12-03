@@ -8,7 +8,11 @@ import 'package:kaiwu_lab/core/theme.dart';
 import 'package:kaiwu_lab/state/app_state.dart';
 import 'package:kaiwu_lab/ui/pages/bank_page.dart';
 import 'package:kaiwu_lab/ui/pages/exam_page.dart';
+import 'package:kaiwu_lab/ui/pages/experiment_page.dart';
+import 'package:kaiwu_lab/ui/pages/explore_page.dart';
 import 'package:kaiwu_lab/ui/pages/home_page.dart';
+import 'package:kaiwu_lab/ui/pages/practice_page.dart';
+import 'package:kaiwu_lab/ui/pages/profile_page.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -16,7 +20,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// 把指定页面渲染成 PNG，便于人工检查布局。
 ///
 /// 运行：flutter test tool/render_pages.dart --dart-define=PAGE=bank
-/// PAGE 可选 home / bank / exam，输出：build/pages/<名称>.png
+/// PAGE 可选 home / bank / exam / explore / experiment / practice / profile，
+/// 输出：build/pages/<名称>.png
 void main() {
   // ignore: invalid_use_of_visible_for_testing_member
   SharedPreferences.setMockInitialValues({});
@@ -34,6 +39,10 @@ void main() {
     final Widget target = switch (page) {
       'bank' => const BankPage(),
       'exam' => const ExamPage(),
+      'explore' => const ExplorePage(),
+      'experiment' => const ExperimentPage(experimentId: 'phy-pressure'),
+      'practice' => const PracticePage(experimentId: 'phy-pressure'),
+      'profile' => const ProfilePage(),
       _ => const HomePage(),
     };
 
