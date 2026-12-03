@@ -203,6 +203,25 @@ class LabPaint {
     canvas.drawCircle(c, r, p);
   }
 
+  /// 椭圆（画线圈绕组等）
+  static void ellipse(
+    Canvas canvas,
+    Offset c,
+    double rx,
+    double ry,
+    Color color, {
+    bool fill = false,
+    double width = 1.6,
+  }) {
+    canvas.drawOval(
+      Rect.fromCenter(center: c, width: rx * 2, height: ry * 2),
+      Paint()
+        ..color = color
+        ..style = fill ? PaintingStyle.fill : PaintingStyle.stroke
+        ..strokeWidth = width,
+    );
+  }
+
   /// 直线
   static void line(
     Canvas canvas,

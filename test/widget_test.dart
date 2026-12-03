@@ -5,17 +5,22 @@ import 'package:kaiwu_lab/content/catalog.dart';
 import 'package:kaiwu_lab/content/modules.dart';
 import 'package:kaiwu_lab/domain/models.dart';
 import 'package:kaiwu_lab/engine/models/bio_extra.dart';
+import 'package:kaiwu_lab/engine/models/bio_more.dart';
 import 'package:kaiwu_lab/engine/models/bio_sim.dart';
 import 'package:kaiwu_lab/engine/models/chemistry_extra.dart';
+import 'package:kaiwu_lab/engine/models/chemistry_more.dart';
 import 'package:kaiwu_lab/engine/models/chemistry_sim.dart';
 import 'package:kaiwu_lab/engine/models/electricity.dart';
 import 'package:kaiwu_lab/engine/models/electricity_extra.dart';
+import 'package:kaiwu_lab/engine/models/electricity_more.dart';
 import 'package:kaiwu_lab/engine/models/mechanics.dart';
 import 'package:kaiwu_lab/engine/models/mechanics_extra.dart';
+import 'package:kaiwu_lab/engine/models/mechanics_more.dart';
 import 'package:kaiwu_lab/engine/models/misc.dart';
 import 'package:kaiwu_lab/engine/models/optics.dart';
 import 'package:kaiwu_lab/engine/models/optics_extra.dart';
 import 'package:kaiwu_lab/engine/models/tech_extra.dart';
+import 'package:kaiwu_lab/engine/models/tech_more.dart';
 import 'package:kaiwu_lab/engine/models/thermal.dart';
 import 'package:kaiwu_lab/engine/numeric.dart';
 import 'package:material_ui/material_ui.dart';
@@ -549,6 +554,32 @@ void main() {
         LightControlModel(),
         TrussModel(),
         GearModel(),
+        ForceVectorModel(),
+        WorkPowerModel(),
+        EnergyModel(),
+        PulleyModel(),
+        FreeFallModel(),
+        CircularMotionModel(),
+        NewtonThirdModel(),
+        ElectromagnetModel(),
+        CapacitorModel(),
+        ResistanceLawModel(),
+        HouseholdModel(),
+        MotorModel(),
+        MassConservationModel(),
+        IndicatorModel(),
+        AirCompositionModel(),
+        GalvanicModel(),
+        CombustionModel(),
+        CellStructureModel(),
+        RespirationModel(),
+        ReflexModel(),
+        SexLinkedModel(),
+        BiodiversityModel(),
+        ThermistorModel(),
+        PhotoresistorModel(),
+        PwmModel(),
+        LogicGateModel(),
       ];
       final recorder = PictureRecorder();
       final canvas = Canvas(recorder);
