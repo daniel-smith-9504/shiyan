@@ -27,3 +27,6 @@ Thumbs.db
 # 本地覆盖
 *.local.dart
 .env
+
+# 上传暂存区（只读，不入库）
+.uploads/
