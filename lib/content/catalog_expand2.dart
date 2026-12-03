@@ -3,6 +3,7 @@ import '../engine/models/bio_more.dart';
 import '../engine/models/chemistry_more.dart';
 import '../engine/models/electricity_more.dart';
 import '../engine/models/mechanics_more.dart';
+import '../engine/models/newton_lab.dart';
 import '../engine/models/tech_more.dart';
 import 'builders.dart';
 
@@ -366,6 +367,54 @@ final List<Experiment> expandedExperiments = [
       .question(QuestionBuilder('向心力是物体受到的某一个力，不是额外产生的力。', QuestionType.trueFalse)
           .judge(true, why: '向心力是径向合力的效果，由重力、绳的拉力等实际受力提供。')
           .knowledge('向心力'))
+      .build(),
+
+  // ───────────────────────── 高中物理：功与能 ─────────────────────────
+  ExperimentBuilder(
+    id: 'phy-senior-work-energy',
+    title: '探究功与速度变化的关系',
+    subtitle: '合外力做的功等于物体动能的变化量',
+    subject: Subject.physics,
+    stage: GradeStage.senior,
+    moduleId: 'phy-senior-mech',
+    kind: ExperimentKind.explore,
+  )
+      .forGrades([10, 11, 12])
+      .duration(45)
+      .goal('理解动能定理的内容与适用范围')
+      .goal('会用 W = Fs 与 Ek = ½mv² 进行定量计算')
+      .goal('通过实验数据体会「功是改变动能的量」')
+      .apparatus('小车')
+      .apparatus('橡皮筋')
+      .apparatus('打点计时器')
+      .apparatus('刻度尺')
+      .model(WorkEnergyModel.new)
+      .step(StepBuilder('设定质量', '把小车质量设为 1.0 kg。')
+          .when('mass', 1.0))
+      .step(StepBuilder('设定恒力', '把恒力设为 5.0 N，位移设为 3.0 m。')
+          .when('force', 5.0)
+          .when('target', 3.0))
+      .step(StepBuilder('推小车做功', '松开小车，观察功 W 与动能 Ek 是否相等。')
+          .atLeast('v', 1.0))
+      .step(StepBuilder('对比功与动能', '比较读数中的做功 W 和动能 Ek，验证动能定理。')
+          .atLeast('work', 10.0))
+      .question(QuestionBuilder('动能定理的表达式是', QuestionType.singleChoice)
+          .choice(['W = Ek₁ - Ek₂', 'W = mv²', 'W = mgh', 'W = F·s/t'], [0],
+              why: '合外力做的总功等于物体动能的变化量：W = ΔEk = ½mv² - ½mv(初)²。')
+          .knowledge('动能定理'))
+      .question(QuestionBuilder('质量 2.0 kg 的物体在恒力 10 N 作用下沿力的方向移动 3.0 m，求合外力做的功', QuestionType.numeric)
+          .numeric('30', tol: 0.05,
+              why: 'W = Fs = 10 N × 3.0 m = 30 J。')
+          .knowledge('功的计算'))
+      .question(QuestionBuilder('若物体初速度为零，合力做的功等于', QuestionType.singleChoice)
+          .choice(['零', '物体的动能', '物体的重力势能', '物体的总机械能'], [1],
+              why: '由动能定理 W = ΔEk = Ek - 0 = Ek。')
+          .knowledge('动能定理'))
+      .question(QuestionBuilder('关于动能定理的适用情况，下列说法正确的是', QuestionType.multipleChoice)
+          .multi(['对恒力做功适用', '对变力做功也适用', '只适用于直线运动', '任何过程都适用'], [0, 1, 3],
+              why: '动能定理对恒力、变力、曲线运动都成立，是最普适的功能关系之一。')
+          .level(2)
+          .knowledge('动能定理'))
       .build(),
 
   // ───────────────────────── 高中物理：牛顿第三定律 ─────────────────────────

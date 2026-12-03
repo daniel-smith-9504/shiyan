@@ -161,9 +161,9 @@ final Map<String, List<List<Object>>> _scripts = {
     [],
   ],
   'phy-senior-newton': [
-    [_p('k', 30.0)],
-    [],
-    [_p('mass', 1.0)],
+    [_p('m', 1.0)],
+    [_p('f', 3.0), _t(10)],
+    [_p('m', 2.0)],
   ],
   'phy-senior-electro': [
     [],
@@ -434,6 +434,12 @@ final Map<String, List<List<Object>>> _scripts = {
     [],
     [_p('r', 1.0)],
     [],
+  ],
+  'phy-senior-work-energy': [
+    [_p('m', 1.0)],
+    [_p('f', 5.0), _p('s', 3.0)],
+    [_a('推小车'), _t(60)],
+    [_t(60)],
   ],
   'phy-senior-newton3': [
     [_p('mass', 2.0), _p('force', 10.0)],

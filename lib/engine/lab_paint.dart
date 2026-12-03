@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import '../core/theme.dart';
+import '../domain/models.dart';
 
 /// 仿真画布的公共绘制工具
 class LabPaint {
@@ -100,6 +101,31 @@ class LabPaint {
         color: AppColors.textDim, size: titleSize, left: true);
     label(canvas, value, Offset(at.dx + 17, at.dy + 24),
         color: accent, size: valueSize, weight: FontWeight.w600, left: true);
+  }
+
+  /// 一行等宽排布的读数框，避免多个读数框互相重叠。
+  ///
+  /// [items] 每项为 (标题, 数值)。
+  static void readoutRow(
+    Canvas canvas,
+    List<(String, String)> items, {
+    required Rect area,
+    Color accent = AppColors.primary,
+    double gap = 8,
+  }) {
+    if (items.isEmpty) return;
+    final n = items.length;
+    final w = (area.width - gap * (n - 1)) / n;
+    for (var i = 0; i < n; i++) {
+      readout(
+        canvas,
+        items[i].$1,
+        items[i].$2,
+        at: Offset(area.left + i * (w + gap), area.top),
+        accent: accent,
+        width: w,
+      );
+    }
   }
 
   /// 坐标轴
@@ -319,6 +345,64 @@ class LabPaint {
         canvas.drawLine(Offset(area.left, y), Offset(area.right, y), p);
       }
     }
+  }
+
+  /// 区域网格（用于图表底纹）
+  static void gridIn(
+    Canvas canvas,
+    Rect area, {
+    int rows = 4,
+    int cols = 6,
+    Color color = AppColors.divider,
+  }) {
+    final p = Paint()
+      ..color = color.withValues(alpha: 0.55)
+      ..strokeWidth = 0.8;
+    for (var i = 0; i <= rows; i++) {
+      final y = area.top + area.height * i / rows;
+      canvas.drawLine(Offset(area.left, y), Offset(area.right, y), p);
+    }
+    for (var i = 0; i <= cols; i++) {
+      final x = area.left + area.width * i / cols;
+      canvas.drawLine(Offset(x, area.top), Offset(x, area.bottom), p);
+    }
+  }
+
+  /// 折线图（带网格与坐标轴）
+  static void chart(
+    Canvas canvas,
+    Rect area,
+    List<SeriesPoint> points, {
+    Color color = AppColors.primary,
+    String? xLabel,
+    String? yLabel,
+  }) {
+    canvas.save();
+    canvas.clipRect(area);
+    gridIn(canvas, area);
+    axes(canvas, area, xLabel: xLabel, yLabel: yLabel);
+    if (points.length >= 2) {
+      var minX = points.first.x;
+      var maxX = points.first.x;
+      var minY = points.first.y;
+      var maxY = points.first.y;
+      for (final p in points) {
+        minX = math.min(minX, p.x);
+        maxX = math.max(maxX, p.x);
+        minY = math.min(minY, p.y);
+        maxY = math.max(maxY, p.y);
+      }
+      if ((maxX - minX).abs() < 1e-9) maxX = minX + 1;
+      if ((maxY - minY).abs() < 1e-9) maxY = minY + 1;
+      final pts = points
+          .map((p) => Offset(
+                area.left + (p.x - minX) / (maxX - minX) * area.width,
+                area.bottom - (p.y - minY) / (maxY - minY) * area.height,
+              ))
+          .toList();
+      polyline(canvas, pts, color: color, width: 2);
+    }
+    canvas.restore();
   }
 
   /// 器材：试管/烧杯轮廓

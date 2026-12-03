@@ -4,6 +4,7 @@ import '../engine/models/chemistry_sim.dart';
 import '../engine/models/electricity.dart';
 import '../engine/models/mechanics.dart';
 import '../engine/models/misc.dart';
+import '../engine/models/newton_lab.dart';
 import '../engine/models/optics.dart';
 import '../engine/models/thermal.dart';
 import 'builders.dart';
@@ -712,13 +713,14 @@ final List<Experiment> _experiments = [
       .apparatus('气垫导轨')
       .apparatus('光电门')
       .apparatus('砝码')
-      .model(SpringModel.new)
-      .step(StepBuilder('保持质量不变', '固定质量，只改变弹簧劲度系数（等效改变合力）。')
-          .when('k', 30.0))
-      .step(StepBuilder('记录加速度', '观察振子振动的周期，计算加速度。')
-          .atLeast('period', 0.1))
-      .step(StepBuilder('改变质量', '把质量改为 1.0 kg，比较加速度变化。')
+      .model(NewtonForceModel.new)
+      .step(StepBuilder('保持质量不变', '固定小车质量为 1.0 kg，只改变拉力，观察加速度如何变化。')
           .when('mass', 1.0))
+      .step(StepBuilder('记录加速度', '把拉力调到 3.0 N，松开小车，记录光电门测得的加速度 a = F/m。')
+          .when('force', 3.0)
+          .atLeast('t', 0.1))
+      .step(StepBuilder('改变质量', '把质量改为 2.0 kg，保持拉力不变，比较加速度变化。')
+          .when('mass', 2.0))
       .question(QuestionBuilder('牛顿第二定律的表达式是', QuestionType.singleChoice)
           .choice(['F = mv', 'F = ma', 'F = m/a', 'F = a/m'], [1],
               why: '牛顿第二定律：合外力 F 与质量 m 的乘积等于加速度与质量的乘积，即 F = ma。')
@@ -727,6 +729,14 @@ final List<Experiment> _experiments = [
           .choice(['同时改变质量和力', '保持质量不变改变力，再保持力不变改变质量', '只测一组数据', '改变装置倾斜角度'], [1],
               why: '控制变量法要求每次只改变一个量。')
           .knowledge('控制变量法'))
+      .question(QuestionBuilder('质量为 2.0 kg 的小车在 6.0 N 的拉力作用下产生的加速度是', QuestionType.numeric)
+          .numeric('3', tol: 0.1,
+              why: '由 F = ma 得 a = F/m = 6.0 ÷ 2.0 = 3.0 m/s²。')
+          .knowledge('牛顿第二定律'))
+      .question(QuestionBuilder('关于 F = ma，下列说法正确的是', QuestionType.multipleChoice)
+          .multi(['F、m、a 三者方向相同', 'F 指物体所受的合外力', 'm 是物体的质量', 'a 与 F 成正比'], [1, 2, 3],
+              why: 'F = ma 中 F 是合外力，与加速度方向相同；质量一定时 a 与 F 成正比。')
+          .knowledge('牛顿第二定律'))
       .build(),
 
   // ───────────────────────── 高中物理：静电与电路 ─────────────────────────
