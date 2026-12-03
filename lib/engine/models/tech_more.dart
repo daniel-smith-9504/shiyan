@@ -318,19 +318,34 @@ class LogicGateModel extends SimModel {
     final gx = size.width * 0.5;
     // 门符号
     final path = Path();
+    late double inX;
+    late double outX;
     if (_gate == 2) {
-      path.moveTo(gx - 20, cy - 40);
+      // 非门：三角形 + 输出端小圆圈
+      inX = gx - 22;
+      outX = gx + 32;
+      path.moveTo(gx - 22, cy - 40);
       path.lineTo(gx + 20, cy);
-      path.lineTo(gx - 20, cy + 40);
+      path.lineTo(gx - 22, cy + 40);
+      path.close();
+    } else if (_gate == 0) {
+      // 与门：左侧平边 + 右侧半圆
+      inX = gx - 26;
+      outX = gx + 46;
+      path.moveTo(gx - 26, cy - 40);
+      path.lineTo(gx + 6, cy - 40);
+      path.arcToPoint(Offset(gx + 6, cy + 40),
+          radius: const Radius.circular(40), clockwise: true, largeArc: false);
+      path.lineTo(gx - 26, cy + 40);
       path.close();
     } else {
-      path.moveTo(gx - 24, cy - 40);
-      path.lineTo(gx + 6, cy - 40);
-      path.arcToPoint(Offset(gx + 34, cy), radius: const Radius.circular(46),
-          clockwise: true, largeArc: true);
-      path.arcToPoint(Offset(gx + 6, cy + 40), radius: const Radius.circular(46),
-          clockwise: true, largeArc: true);
-      path.lineTo(gx - 24, cy + 40);
+      // 或门：左侧内凹 + 右侧外凸
+      inX = gx - 26;
+      outX = gx + 30;
+      path.moveTo(gx - 26, cy - 40);
+      path.quadraticBezierTo(gx + 4, cy - 40, gx + 30, cy);
+      path.quadraticBezierTo(gx + 4, cy + 40, gx - 26, cy + 40);
+      path.quadraticBezierTo(gx - 2, cy, gx - 26, cy - 40);
       path.close();
     }
     canvas.drawPath(path, Paint()..color = AppColors.technology.withValues(alpha: 0.3));
@@ -341,12 +356,17 @@ class LogicGateModel extends SimModel {
         ..style = PaintingStyle.stroke
         ..strokeWidth = 2.2,
     );
+    // 非门输出端的小圆圈
+    if (_gate == 2) {
+      LabPaint.circle(canvas, Offset(gx + 26, cy), 6,
+          color: AppColors.technology, fill: true);
+    }
     // 输入输出
-    LabPaint.line(canvas, Offset(size.width * 0.12, cy - 20), Offset(gx - 24, cy - 20),
+    LabPaint.line(canvas, Offset(size.width * 0.12, cy - 20), Offset(inX, cy - 20),
         color: AppColors.chartAxis, width: 2);
-    LabPaint.line(canvas, Offset(size.width * 0.12, cy + 20), Offset(gx - 24, cy + 20),
+    LabPaint.line(canvas, Offset(size.width * 0.12, cy + 20), Offset(inX, cy + 20),
         color: AppColors.chartAxis, width: 2);
-    LabPaint.line(canvas, Offset(gx + 30, cy), Offset(size.width * 0.9, cy),
+    LabPaint.line(canvas, Offset(outX, cy), Offset(size.width * 0.9, cy),
         color: AppColors.chartAxis, width: 2);
     LabPaint.label(canvas, 'A=$_a', Offset(size.width * 0.16, cy - 20),
         color: AppColors.text, size: 12, center: true);

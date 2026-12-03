@@ -184,35 +184,62 @@ class EyeModel extends SimModel {
   @override
   void paint(Canvas canvas, Size size) {
     LabPaint.panel(canvas, size);
-    final cx = size.width * 0.46;
+    final cx = size.width * 0.42;
     final cy = size.height * 0.5;
+    const pxPerCm = 30.0;
+    final lensX = cx - 30;
+    final retinaX = lensX + _retina * pxPerCm;
     // 眼球
-    canvas.drawCircle(Offset(cx, cy), 46, Paint()..color = AppColors.biology.withValues(alpha: 0.12));
-    LabPaint.circle(canvas, Offset(cx, cy), 46, color: AppColors.chartAxis, width: 2.4);
+    canvas.drawCircle(
+        Offset(cx + 4, cy), 50, Paint()..color = AppColors.biology.withValues(alpha: 0.12));
+    LabPaint.circle(canvas, Offset(cx + 4, cy), 50, color: AppColors.chartAxis, width: 2.4);
     // 晶状体
     canvas.drawOval(
-        Rect.fromLTWH(cx - 22, cy - 16, 10, 32), Paint()..color = AppColors.info);
+        Rect.fromLTWH(lensX - 5, cy - 16, 10, 32), Paint()..color = AppColors.info);
     // 视网膜
-    LabPaint.rect(canvas, Rect.fromLTWH(cx + 40, cy - 24, 6, 48),
+    LabPaint.rect(canvas, Rect.fromLTWH(retinaX, cy - 26, 6, 52),
         Paint()..color = AppColors.danger);
+    LabPaint.label(canvas, '视网膜', Offset(retinaX + 3, cy - 32),
+        color: AppColors.danger, size: 10, center: true);
     // 物体
-    final ox = size.width * 0.1;
+    final ox = size.width * 0.08;
     canvas.drawRect(Rect.fromLTWH(ox - 10, cy - 14, 20, 28),
         Paint()..color = AppColors.warning);
-    LabPaint.arrow(canvas, Offset(ox + 14, cy), Offset(cx - 26, cy),
+    LabPaint.arrow(canvas, Offset(ox + 14, cy), Offset(lensX - 8, cy),
         color: AppColors.warning, width: 1.8);
-    // 像
-    final v = _imageAt(_fMax[_type]);
-    final ix = cx - 18 + 60 * (v / _retina);
-    canvas.drawCircle(Offset(ix, cy), 7, Paint()..color = AppColors.danger.withValues(alpha: 0.9));
-    LabPaint.label(canvas, '像', Offset(ix, cy - 16), color: AppColors.danger, size: 11, center: true);
+    LabPaint.label(canvas, '物体', Offset(ox, cy - 22), color: AppColors.warning, size: 10, center: true);
+    // 像：调节范围能覆盖视网膜时画在视网膜上，否则画在视网膜前/后
+    final vMax = _imageAt(_fMax[_type]);
+    final vMin = _imageAt(_fMin[_type]);
+    final double vShow;
+    if (vMax < _retina) {
+      vShow = vMax;
+    } else if (vMin > _retina) {
+      vShow = vMin;
+    } else {
+      vShow = _retina;
+    }
+    // 偏差在真实尺度上只有零点几厘米，画图时放大一点才看得出来
+    final dev = vShow - _retina;
+    final devPx = dev.abs() < 0.02
+        ? 0.0
+        : dev.sign * (14 + dev.abs() * 60);
+    final ix = retinaX + devPx;
+    canvas.drawCircle(Offset(ix, cy), 8, Paint()..color = AppColors.danger.withValues(alpha: 0.85));
+    // 标签放在像的下方，避免压住视网膜
+    LabPaint.line(canvas, Offset(ix, cy + 8), Offset(ix, cy + 20),
+        color: AppColors.danger.withValues(alpha: 0.7), width: 1.2);
+    LabPaint.label(canvas, '像', Offset(ix, cy + 30), color: AppColors.danger, size: 11, center: true);
+    // 晶状体到像的连线
+    LabPaint.dashed(canvas, Offset(lensX, cy), Offset(ix, cy),
+        color: AppColors.danger.withValues(alpha: 0.5), width: 1.2, dash: 4);
     LabPaint.readout(canvas, '眼睛', _types[_type],
-        at: Offset(size.width * 0.58, size.height * 0.24), accent: AppColors.primary);
+        at: Offset(size.width * 0.6, size.height * 0.24), accent: AppColors.primary);
     LabPaint.readout(canvas, '像的位置',
-        _imageAt(_fMax[_type]) < _retina
+        vMax < _retina
             ? '视网膜前'
-            : (_imageAt(_fMin[_type]) > _retina ? '视网膜后' : '视网膜上'),
-        at: Offset(size.width * 0.58, size.height * 0.38), accent: AppColors.danger);
+            : (vMin > _retina ? '视网膜后' : '视网膜上'),
+        at: Offset(size.width * 0.6, size.height * 0.38), accent: AppColors.danger);
   }
 
   @override
@@ -1122,7 +1149,7 @@ class BeamModel extends SimModel {
 
   @override
   SimSnapshot get snapshot {
-    final d = _load * math.pow(_length, 3) / (48 * _stiffness[_material]);
+    final d = _deflection;
     return SimSnapshot(
       numbers: {
         'length': _length,
@@ -1132,44 +1159,56 @@ class BeamModel extends SimModel {
       },
       texts: {
         'formula': '变形量与 L³ 成正比，与材料刚度成反比',
-        'conclusion': '${_names[_material]}梁的弯曲量约 ${Num.f(d, digits: 2)} m，'
+        'conclusion': '${_names[_material]}梁的弯曲量约 ${Num.f(d * 100, digits: 1)} cm，'
             '${d > 0.2 ? '弯曲明显，跨度太大' : '结构比较牢固'}',
         'law': '梁越长越容易弯曲，同样的跨度下钢材比木料更结实',
       },
     );
   }
 
+  /// 梁的弯曲量（m）
+  double get _deflection =>
+      _load * math.pow(_length, 3) / (48 * _stiffness[_material] * 10);
+
   @override
   void paint(Canvas canvas, Size size) {
     LabPaint.panel(canvas, size);
     final cx = size.width * 0.5;
-    final y = size.height * 0.34;
+    final y = size.height * 0.3;
     final w = size.width * 0.6;
-    final d = (_load * math.pow(_length, 3) / (48 * _stiffness[_material])).clamp(0.0, 60.0);
+    final d = _deflection;
+    // 视觉放大：把米换算成像素，使弯曲看得出来
+    final sag = (d * 150).clamp(0.0, 110.0);
     final path = Path()..moveTo(cx - w / 2, y);
-    path.quadraticBezierTo(cx, y + d * 2, cx + w / 2, y);
+    path.quadraticBezierTo(cx, y + sag * 2, cx + w / 2, y);
     canvas.drawPath(
       path,
       Paint()
         ..color = AppColors.primary
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 8,
+        ..strokeWidth = 8
+        ..strokeCap = StrokeCap.round,
     );
+    // 未变形的参考线
+    LabPaint.dashed(canvas, Offset(cx - w / 2, y), Offset(cx + w / 2, y),
+        color: AppColors.textFaint, width: 1.2, dash: 6);
     // 支座
     for (final x in [cx - w / 2, cx + w / 2]) {
       LabPaint.line(canvas, Offset(x, y + 6), Offset(x, y + 40),
           color: AppColors.chartAxis, width: 3);
     }
-    // 悬挂重物
+    // 悬挂重物：挂在梁的变形处
     final bx = cx + w / 2 - 40;
-    LabPaint.line(canvas, Offset(bx, y + d), Offset(bx, y + d + 26),
+    final t = (bx - (cx - w / 2)) / w;
+    final by = y + 4 * sag * t * (1 - t);
+    LabPaint.line(canvas, Offset(bx, by), Offset(bx, by + 26),
         color: AppColors.chartAxis, width: 1.4);
-    canvas.drawRect(Rect.fromLTWH(bx - 14, y + d + 26, 28, 24),
+    canvas.drawRect(Rect.fromLTWH(bx - 14, by + 26, 28, 24),
         Paint()..color = AppColors.danger);
-    LabPaint.label(canvas, '${Num.f(_load, digits: 0)}N', Offset(bx, y + d + 38),
+    LabPaint.label(canvas, '${Num.f(_load, digits: 0)}N', Offset(bx, by + 38),
         color: AppColors.bg, size: 10, center: true);
-    LabPaint.readout(canvas, '弯曲量', '${Num.f(_load * math.pow(_length, 3) / (48 * _stiffness[_material]), digits: 2)} m',
-        at: Offset(size.width * 0.1, size.height * 0.76), accent: AppColors.warning);
+    LabPaint.readout(canvas, '弯曲量', '${Num.f(d * 100, digits: 1)} cm',
+        at: Offset(size.width * 0.1, size.height * 0.78), accent: AppColors.warning);
   }
 
   @override
