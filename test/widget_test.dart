@@ -7,6 +7,8 @@ import 'package:kaiwu_lab/domain/models.dart';
 import 'package:kaiwu_lab/engine/models/bio_extra.dart';
 import 'package:kaiwu_lab/engine/models/bio_more.dart';
 import 'package:kaiwu_lab/engine/models/bio_sim.dart';
+import 'package:kaiwu_lab/engine/models/bio_tech_batch3.dart';
+import 'package:kaiwu_lab/engine/models/chemistry_batch3.dart';
 import 'package:kaiwu_lab/engine/models/chemistry_extra.dart';
 import 'package:kaiwu_lab/engine/models/chemistry_more.dart';
 import 'package:kaiwu_lab/engine/models/chemistry_sim.dart';
@@ -19,6 +21,7 @@ import 'package:kaiwu_lab/engine/models/mechanics_more.dart';
 import 'package:kaiwu_lab/engine/models/misc.dart';
 import 'package:kaiwu_lab/engine/models/optics.dart';
 import 'package:kaiwu_lab/engine/models/optics_extra.dart';
+import 'package:kaiwu_lab/engine/models/physics_batch3.dart';
 import 'package:kaiwu_lab/engine/models/tech_extra.dart';
 import 'package:kaiwu_lab/engine/models/tech_more.dart';
 import 'package:kaiwu_lab/engine/models/thermal.dart';
@@ -580,6 +583,46 @@ void main() {
         PhotoresistorModel(),
         PwmModel(),
         LogicGateModel(),
+        ShadowModel(),
+        EyeModel(),
+        SeriesCircuitModel(),
+        ParallelCircuitModel(),
+        EnergyMeterModel(),
+        ForceElementModel(),
+        GravityModel(),
+        SpringScaleModel(),
+        AverageSpeedModel(),
+        HeatTransferModel(),
+        HeatBalanceModel(),
+        BeamModel(),
+        CenterOfMassModel(),
+        SourceCircuitModel(),
+        EquivalentResistanceModel(),
+        ChargeMotionModel(),
+        CollisionModel(),
+        GravityLawModel(),
+        TotalReflectionModel(),
+        WaveModel(),
+        AvogadroModel(),
+        DilutionModel(),
+        PeriodicModel(),
+        EnthalpyModel(),
+        ElectrolyticCellModel(),
+        IonModel(),
+        MetalActivityModel(),
+        AcidModel(),
+        NeutralizationModel(),
+        CarbonModel(),
+        MutationModel(),
+        ProteinSynthesisModel(),
+        SuccessionModel(),
+        EnergyFlowModel(),
+        TranspirationModel(),
+        DigestionModel(),
+        VirusModel(),
+        CellDivisionModel(),
+        SoundSensorModel(),
+        AccelSensorModel(),
       ];
       final recorder = PictureRecorder();
       final canvas = Canvas(recorder);

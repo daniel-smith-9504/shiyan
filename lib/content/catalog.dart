@@ -7,6 +7,7 @@ import '../engine/models/misc.dart';
 import '../engine/models/optics.dart';
 import '../engine/models/thermal.dart';
 import 'builders.dart';
+import 'catalog_batch3.dart';
 import 'catalog_expand2.dart';
 import 'catalog_junior.dart';
 import 'catalog_senior.dart';
@@ -52,6 +53,7 @@ final List<Experiment> _experiments = [
   ...juniorExperiments,
   ...seniorExperiments,
   ...expandedExperiments,
+  ...batch3Experiments,
   // ───────────────────────── 初中物理：运动和力 ─────────────────────────
   ExperimentBuilder(
     id: 'phy-pendulum',
