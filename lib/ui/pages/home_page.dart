@@ -8,6 +8,8 @@ import '../../domain/models.dart';
 import '../../state/app_state.dart';
 import '../../state/tutor.dart';
 import '../widgets/common.dart';
+import 'bank_page.dart';
+import 'exam_page.dart';
 import 'experiment_page.dart';
 import 'explore_page.dart';
 
@@ -29,11 +31,34 @@ class _HomePageState extends State<HomePage> {
     super.dispose();
   }
 
+  /// 「继续学习」优先展示做到一半的实验，其次是还没开始的实验
+  List<Experiment> _recommended(AppState state) {
+    final all = Catalog.experiments;
+    final inProgress = all
+        .where((e) {
+          final p = state.progressOf(e.id);
+          return p.stepsDone > 0 && !p.completed;
+        })
+        .toList()
+      ..sort((a, b) => state.progressOf(b.id).lastPlayedAt
+              ?.compareTo(state.progressOf(a.id).lastPlayedAt ?? DateTime(0)) ??
+          0);
+    final result = <Experiment>[...inProgress];
+    for (final e in all) {
+      if (result.length >= 4) break;
+      if (!result.any((x) => x.id == e.id) &&
+          !state.progressOf(e.id).completed) {
+        result.add(e);
+      }
+    }
+    return result.take(4).toList();
+  }
+
   @override
   Widget build(BuildContext context) {
     final state = context.watch<AppState>();
     final modules = ContentModules.all;
-    final recommended = Catalog.experiments.take(4).toList();
+    final recommended = _recommended(state);
     final keyword = _keyword;
 
     return Scaffold(
@@ -108,6 +133,18 @@ class _HomePageState extends State<HomePage> {
             if (keyword.isNotEmpty)
               _SearchResults(keyword: keyword)
             else ...[
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
+                  child: InfoBanner(
+                    icon: Icons.volunteer_activism_rounded,
+                    color: AppColors.primary,
+                    text: '共 ${Catalog.experiments.length} 个可交互实验、'
+                        '${Catalog.allQuestions.length} 道配套题目，'
+                        '面向中学生的虚拟实验室，全部内容永久免费。',
+                  ),
+                ),
+              ),
               SliverToBoxAdapter(
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
@@ -187,6 +224,48 @@ class _HomePageState extends State<HomePage> {
               SliverToBoxAdapter(
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(20, 14, 20, 10),
+                  child: SectionTitle(
+                    title: '快捷入口',
+                    icon: Icons.bolt_rounded,
+                    color: AppColors.warning,
+                  ),
+                ),
+              ),
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: _ShortcutCard(
+                          icon: Icons.quiz_rounded,
+                          color: AppColors.info,
+                          title: '题库',
+                          subtitle: '${Catalog.allQuestions.length} 道题',
+                          onTap: () => Navigator.of(context).push(
+                            MaterialPageRoute(builder: (_) => const BankPage()),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: _ShortcutCard(
+                          icon: Icons.description_rounded,
+                          color: AppColors.chemistry,
+                          title: '组卷考试',
+                          subtitle: '随机抽题限时',
+                          onTap: () => Navigator.of(context).push(
+                            MaterialPageRoute(builder: (_) => const ExamPage()),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 22, 20, 10),
                   child: const SectionTitle(
                     title: '知识模块',
                     icon: Icons.folder_open_rounded,
@@ -214,6 +293,66 @@ class _HomePageState extends State<HomePage> {
             ],
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _ShortcutCard extends StatelessWidget {
+  const _ShortcutCard({
+    required this.icon,
+    required this.color,
+    required this.title,
+    required this.subtitle,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final Color color;
+  final String title;
+  final String subtitle;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return LabCard(
+      padding: const EdgeInsets.all(14),
+      onTap: onTap,
+      child: Row(
+        children: [
+          Container(
+            width: 36,
+            height: 36,
+            decoration: BoxDecoration(
+              color: color.withValues(alpha: 0.16),
+              borderRadius: BorderRadius.circular(AppRadius.md),
+            ),
+            child: Icon(icon, color: color, size: 20),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: const TextStyle(
+                    color: AppColors.text,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  subtitle,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(color: AppColors.textFaint, fontSize: 11.5),
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }

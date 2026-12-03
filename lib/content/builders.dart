@@ -216,6 +216,7 @@ class ExperimentBuilder {
   }
 
   ExperimentBuilder question(QuestionBuilder q) {
+    q.experimentId ??= id;
     questions.add(q.build('$id-q${questions.length + 1}'));
     return this;
   }

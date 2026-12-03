@@ -18,32 +18,33 @@ class AppState extends ChangeNotifier {
   bool ready = false;
 
   /// 全部权益默认解锁且免费
-  static const List<Entitlement> defaultEntitlements = [
-    Entitlement(
-      id: 'all-experiments',
-      title: '全部虚拟实验',
-      description: '物理 / 化学 / 生物 / 科技 共 30+ 个可交互实验，全部开放',
-      icon: Icons.science_rounded,
-    ),
-    Entitlement(
-      id: 'all-questions',
-      title: '全部练习题',
-      description: '每个实验配套的知识点练习与解析，全部开放',
-      icon: Icons.quiz_rounded,
-    ),
-    Entitlement(
-      id: 'data-export',
-      title: '学习记录导出',
-      description: '导出你的实验进度、错题本与收藏记录',
-      icon: Icons.file_download_rounded,
-    ),
-    Entitlement(
-      id: 'no-ads',
-      title: '无广告',
-      description: '纯净的学习界面，不打断你的思路',
-      icon: Icons.block_rounded,
-    ),
-  ];
+  static List<Entitlement> get defaultEntitlements => [
+        Entitlement(
+          id: 'all-experiments',
+          title: '全部虚拟实验',
+          description: '物理 / 化学 / 生物 / 科技 共 '
+              '${Catalog.experiments.length} 个可交互实验，全部开放',
+          icon: Icons.science_rounded,
+        ),
+        Entitlement(
+          id: 'all-questions',
+          title: '全部练习题',
+          description: '${Catalog.allQuestions.length} 道配套练习与解析，全部开放',
+          icon: Icons.quiz_rounded,
+        ),
+        Entitlement(
+          id: 'data-export',
+          title: '学习记录导出',
+          description: '导出你的实验进度、错题本与收藏记录',
+          icon: Icons.file_download_rounded,
+        ),
+        Entitlement(
+          id: 'no-ads',
+          title: '无广告',
+          description: '纯净的学习界面，不打断你的思路',
+          icon: Icons.block_rounded,
+        ),
+      ];
 
   Future<void> init() async {
     profile = await Storage.loadProfile();

@@ -47,6 +47,43 @@ class Catalog {
     final e = byId(experimentId);
     return e?.questions ?? const [];
   }
+
+  /// 按学科筛选题目
+  static List<Question> questionsOfSubject(Subject subject) {
+    final ids = _experiments
+        .where((e) => e.subject == subject)
+        .map((e) => e.id)
+        .toSet();
+    return allQuestions.where((q) => ids.contains(q.experimentId)).toList();
+  }
+
+  /// 按知识点标签筛选题目
+  static List<Question> questionsOfTag(String tag) =>
+      allQuestions.where((q) => q.knowledgeTag == tag).toList();
+
+  /// 全部知识点标签及其题目数量（按数量从多到少）
+  static Map<String, int> get knowledgeTagCounts {
+    final counts = <String, int>{};
+    for (final q in allQuestions) {
+      if (q.knowledgeTag.isEmpty) continue;
+      counts[q.knowledgeTag] = (counts[q.knowledgeTag] ?? 0) + 1;
+    }
+    final sorted = counts.keys.toList()
+      ..sort((a, b) {
+        final c = counts[b]!.compareTo(counts[a]!);
+        return c != 0 ? c : a.compareTo(b);
+      });
+    return {for (final k in sorted) k: counts[k]!};
+  }
+
+  /// 各学科的题目数量
+  static Map<Subject, int> get subjectQuestionCounts {
+    final counts = <Subject, int>{};
+    for (final s in Subject.values) {
+      counts[s] = questionsOfSubject(s).length;
+    }
+    return counts;
+  }
 }
 
 final List<Experiment> _experiments = [

@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import 'core/theme.dart';
 import 'state/app_state.dart';
+import 'ui/pages/bank_page.dart';
 import 'ui/pages/explore_page.dart';
 import 'ui/pages/home_page.dart';
 import 'ui/pages/profile_page.dart';
@@ -72,7 +73,12 @@ class HomeShell extends StatefulWidget {
 class _HomeShellState extends State<HomeShell> {
   int _index = 0;
 
-  static const _pages = [HomePage(), ExplorePage(), ProfilePage()];
+  static const _pages = [
+    HomePage(),
+    ExplorePage(),
+    BankPage(),
+    ProfilePage(),
+  ];
 
   @override
   Widget build(BuildContext context) {
@@ -99,6 +105,11 @@ class _HomeShellState extends State<HomeShell> {
                 icon: Icon(Icons.explore_outlined),
                 selectedIcon: Icon(Icons.explore_rounded),
                 label: '实验',
+              ),
+              NavigationDestination(
+                icon: Icon(Icons.quiz_outlined),
+                selectedIcon: Icon(Icons.quiz_rounded),
+                label: '题库',
               ),
               NavigationDestination(
                 icon: Icon(Icons.person_outline_rounded),

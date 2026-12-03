@@ -127,7 +127,8 @@ class AppTheme {
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: AppColors.bgCard,
-        hintStyle: const TextStyle(color: AppColors.textFaint, fontSize: 14),
+        hintStyle: const TextStyle(
+            color: AppColors.textFaint, fontSize: 14, fontFamily: 'KaiwuSans'),
         contentPadding:
             const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         border: OutlineInputBorder(
@@ -156,6 +157,7 @@ class AppTheme {
         labelTextStyle: WidgetStateProperty.resolveWith(
           (states) => TextStyle(
             fontSize: 12,
+            fontFamily: 'KaiwuSans',
             color: states.contains(WidgetState.selected)
                 ? AppColors.primary
                 : AppColors.textDim,
@@ -164,17 +166,27 @@ class AppTheme {
       ),
       snackBarTheme: SnackBarThemeData(
         backgroundColor: AppColors.bgPanel,
-        contentTextStyle: const TextStyle(color: AppColors.text),
+        contentTextStyle: const TextStyle(
+            color: AppColors.text, fontFamily: 'KaiwuSans'),
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppRadius.md),
         ),
       ),
-      chipTheme: const ChipThemeData(
+      chipTheme: ChipThemeData(
         backgroundColor: AppColors.bgCard,
-        side: BorderSide(color: AppColors.divider),
-        labelStyle: TextStyle(color: AppColors.textDim, fontSize: 12),
-        padding: EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+        side: const BorderSide(color: AppColors.divider),
+        labelStyle: const TextStyle(
+            color: AppColors.textDim, fontSize: 12, fontFamily: 'KaiwuSans'),
+        secondaryLabelStyle: const TextStyle(
+          color: AppColors.primary,
+          fontSize: 12,
+          fontWeight: FontWeight.w600,
+          fontFamily: 'KaiwuSans',
+        ),
+        selectedColor: AppColors.primary.withValues(alpha: 0.18),
+        checkmarkColor: AppColors.primary,
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
       ),
       listTileTheme: const ListTileThemeData(
         iconColor: AppColors.textDim,
