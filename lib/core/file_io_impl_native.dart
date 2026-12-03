@@ -45,6 +45,7 @@ Future<String?> pickTextFile() async {
     extensions: ['json'],
   );
   final file = await openFile(acceptedTypeGroups: [group]);
+  if (file == null) return null;
   return file.readAsString();
 }
 

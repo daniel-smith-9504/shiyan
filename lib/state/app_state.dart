@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../content/catalog.dart';
+import '../core/backup.dart';
+import '../core/file_io.dart';
 import '../core/storage.dart';
 import '../domain/diy.dart';
 import '../domain/models.dart';
@@ -212,6 +214,65 @@ class AppState extends ChangeNotifier {
   Future<void> removeDiy(String id) async {
     diyExperiments.removeWhere((e) => e.id == id);
     await Storage.saveDiyExperiments(diyExperiments);
+    notifyListeners();
+  }
+
+  // ─────────────────── 学习记录导出 / 导入 ───────────────────
+
+  /// 当前平台是否支持导出/导入文件。
+  bool get backupSupported => FileIo.isSupported;
+
+  /// 把全部学习数据打包成一份备份文件并交给系统保存。
+  ///
+  /// 返回落盘位置（原生端为文件路径，Web 端为文件名），失败时抛出异常。
+  Future<String> exportBackup() async {
+    final backup = Backup(
+      profile: profile,
+      progress: progress,
+      attempts: attempts,
+      bookmarks: bookmarks,
+      papers: papers,
+      diyExperiments: diyExperiments,
+      plans: plans,
+      soundEnabled: soundEnabled,
+      exportedAt: DateTime.now(),
+    );
+    return FileIo.saveTextFile(Backup.suggestFilename(), backup.encode());
+  }
+
+  /// 让用户挑一份备份文件并恢复。
+  ///
+  /// 返回恢复结果描述；用户取消选择时返回 `null`。
+  /// 文件不是本应用备份或格式损坏时抛出 [FormatException]。
+  Future<String?> importBackup() async {
+    final raw = await FileIo.pickTextFile();
+    if (raw == null) return null;
+    final backup = Backup.decode(raw);
+    await _applyBackup(backup);
+    return '已恢复：${backup.progress.length} 个实验进度、'
+        '${backup.attempts.length} 条答题记录、'
+        '${backup.bookmarks.length} 个收藏、'
+        '${backup.diyExperiments.length} 个自定义实验';
+  }
+
+  Future<void> _applyBackup(Backup backup) async {
+    profile = backup.profile;
+    progress = backup.progress;
+    attempts = backup.attempts;
+    bookmarks = backup.bookmarks;
+    papers = backup.papers;
+    diyExperiments = backup.diyExperiments;
+    plans = backup.plans;
+    soundEnabled = backup.soundEnabled;
+
+    await Storage.saveProfile(profile);
+    await Storage.saveProgress(progress);
+    await Storage.saveAttempts(attempts);
+    await Storage.saveBookmarks(bookmarks);
+    await Storage.savePapers(papers);
+    await Storage.saveDiyExperiments(diyExperiments);
+    await Storage.saveStudyPlans(plans);
+    await Storage.saveSound(soundEnabled);
     notifyListeners();
   }
 

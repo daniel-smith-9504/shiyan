@@ -388,6 +388,56 @@ class ProfilePage extends StatelessWidget {
             ),
             const SizedBox(height: 24),
             const SectionTitle(
+              title: '学习记录备份',
+              subtitle: '数据只存在你自己的设备上，可随时导出 / 导入',
+              icon: Icons.backup_rounded,
+              color: AppColors.info,
+            ),
+            const SizedBox(height: 12),
+            LabCard(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    '把实验进度、答题记录、收藏与自定义装置打包成一个文件，'
+                    '换设备或清理数据前记得先备份。',
+                    style: TextStyle(
+                        color: AppColors.textDim, fontSize: 12.5, height: 1.6),
+                  ),
+                  const SizedBox(height: 14),
+                  if (!state.backupSupported)
+                    const Text(
+                      '当前环境不支持文件读写，暂无法导出 / 导入。',
+                      style: TextStyle(
+                          color: AppColors.warning, fontSize: 12.5),
+                    )
+                  else
+                    Row(
+                      children: [
+                        Expanded(
+                          child: FilledButton.icon(
+                            onPressed: () => _export(context),
+                            icon: const Icon(Icons.file_upload_rounded,
+                                size: 18),
+                            label: const Text('导出备份'),
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: OutlinedButton.icon(
+                            onPressed: () => _import(context),
+                            icon: const Icon(Icons.file_download_rounded,
+                                size: 18),
+                            label: const Text('导入备份'),
+                          ),
+                        ),
+                      ],
+                    ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 24),
+            const SectionTitle(
               title: '设置',
               icon: Icons.settings_rounded,
               color: AppColors.textDim,
@@ -432,6 +482,71 @@ class ProfilePage extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  Future<void> _export(BuildContext context) async {
+    final state = context.read<AppState>();
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      final location = await state.exportBackup();
+      messenger.showSnackBar(SnackBar(
+        content: Text('备份已保存：$location'),
+        backgroundColor: AppColors.success,
+      ));
+    } catch (e) {
+      messenger.showSnackBar(SnackBar(
+        content: Text('导出失败：$e'),
+        backgroundColor: AppColors.danger,
+      ));
+    }
+  }
+
+  Future<void> _import(BuildContext context) async {
+    final state = context.read<AppState>();
+    final messenger = ScaffoldMessenger.of(context);
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: AppColors.bgCard,
+        title: const Text('导入备份',
+            style: TextStyle(color: AppColors.text, fontSize: 16)),
+        content: const Text(
+          '导入会用备份文件里的数据覆盖当前的学习记录。确定要继续吗？',
+          style:
+              TextStyle(color: AppColors.textDim, fontSize: 13, height: 1.6),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: const Text('取消'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: const Text('确定导入'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+
+    try {
+      final result = await state.importBackup();
+      if (result == null) return; // 用户取消了文件选择
+      messenger.showSnackBar(SnackBar(
+        content: Text(result),
+        backgroundColor: AppColors.success,
+      ));
+    } on FormatException catch (e) {
+      messenger.showSnackBar(SnackBar(
+        content: Text('无法导入：${e.message}'),
+        backgroundColor: AppColors.danger,
+      ));
+    } catch (e) {
+      messenger.showSnackBar(SnackBar(
+        content: Text('导入失败：$e'),
+        backgroundColor: AppColors.danger,
+      ));
+    }
   }
 
   void _confirmReset(BuildContext context) {

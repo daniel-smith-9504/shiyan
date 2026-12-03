@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:js_interop';
 
 import 'package:web/web.dart' as web;
@@ -46,7 +47,8 @@ Future<String?> pickTextFile() async {
     }
     final reader = web.FileReader();
     reader.onload = ((web.Event _) {
-      finish(reader.result as String?);
+      final result = reader.result;
+      finish(result == null ? null : (result as JSString).toDart);
     }).toJS;
     reader.onerror = ((web.Event _) => finish(null)).toJS;
     reader.readAsText(file);
