@@ -11,6 +11,7 @@
 | 能力 | 说明 |
 | --- | --- |
 | 可交互实验 | 153 个实验，全部用 `CustomPainter` 手写绘制，逐一绑定仿真装置 |
+| DIY 实验室 | 从器材库中自由拼装装置，实时推导读数与公式，并可保存 |
 | 分步引导 | 每个实验有明确的步骤目标，达成条件才解锁下一步 |
 | 实时读数 | 装置随参数变化实时更新数值、曲线与结论 |
 | 配套练习 | 471 道题，覆盖单选 / 多选 / 判断 / 填空 / 计算五种题型 |
@@ -85,7 +86,7 @@ flutter build apk --release        # 产物在 build/app/outputs
 ## 测试
 
 ```bash
-flutter test                        # 529 项单元测试
+flutter test                        # 545 项单元测试
 flutter test tool/render_canvases.dart   # 把每个实验画布导出为 PNG 到 build/canvases/
 ```
 

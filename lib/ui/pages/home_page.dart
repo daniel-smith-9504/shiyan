@@ -9,6 +9,7 @@ import '../../state/app_state.dart';
 import '../../state/tutor.dart';
 import '../widgets/common.dart';
 import 'bank_page.dart';
+import 'diy_page.dart';
 import 'exam_page.dart';
 import 'experiment_page.dart';
 import 'explore_page.dart';
@@ -256,6 +257,18 @@ class _HomePageState extends State<HomePage> {
                           subtitle: '随机抽题限时',
                           onTap: () => Navigator.of(context).push(
                             MaterialPageRoute(builder: (_) => const ExamPage()),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: _ShortcutCard(
+                          icon: Icons.handyman_rounded,
+                          color: AppColors.primary,
+                          title: '我的实验室',
+                          subtitle: '自己拼装装置',
+                          onTap: () => Navigator.of(context).push(
+                            MaterialPageRoute(builder: (_) => const DiyPage()),
                           ),
                         ),
                       ),

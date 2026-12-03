@@ -7,6 +7,7 @@ import '../../domain/models.dart';
 import '../../state/app_state.dart';
 import '../../state/tutor.dart';
 import '../widgets/common.dart';
+import 'diy_page.dart';
 import 'experiment_page.dart';
 import 'practice_page.dart';
 
@@ -270,6 +271,36 @@ class ProfilePage extends StatelessWidget {
                       ),
                     ),
                   ),
+            const SizedBox(height: 24),
+            const SectionTitle(
+              title: '我的实验室',
+              icon: Icons.handyman_rounded,
+              color: AppColors.primary,
+            ),
+            const SizedBox(height: 12),
+            LabCard(
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const DiyPage()),
+              ),
+              child: Row(
+                children: [
+                  const Icon(Icons.add_circle_outline,
+                      size: 20, color: AppColors.primary),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      state.diyExperiments.isEmpty
+                          ? '还没有保存过装置，去拼装一个吧'
+                          : '已保存 ${state.diyExperiments.length} 个装置',
+                      style: const TextStyle(
+                          color: AppColors.textDim, fontSize: 13),
+                    ),
+                  ),
+                  const Icon(Icons.chevron_right_rounded,
+                      size: 18, color: AppColors.textFaint),
+                ],
+              ),
+            ),
             const SizedBox(height: 24),
             const SectionTitle(
               title: '错题本',

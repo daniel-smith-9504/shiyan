@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../domain/diy.dart';
 import '../domain/models.dart';
 
 /// 本地存储
@@ -16,6 +17,7 @@ class Storage {
   static const _kEntitlements = 'entitlements';
   static const _kPapers = 'papers';
   static const _kSettings = 'settings';
+  static const _kDiy = 'diyExperiments';
 
   static SharedPreferences? _prefs;
 
@@ -103,6 +105,28 @@ class Storage {
     await p.setString(
       _kBookmarks,
       jsonEncode(bookmarks.map((e) => e.toJson()).toList()),
+    );
+  }
+
+  /// DIY 实验室的自定义实验
+  static Future<List<DiyExperiment>> loadDiyExperiments() async {
+    final p = await _p;
+    final raw = p.getString(_kDiy);
+    if (raw == null) return [];
+    try {
+      return (jsonDecode(raw) as List)
+          .map((e) => DiyExperiment.fromJson(e as Map<String, dynamic>))
+          .toList();
+    } catch (_) {
+      return [];
+    }
+  }
+
+  static Future<void> saveDiyExperiments(List<DiyExperiment> list) async {
+    final p = await _p;
+    await p.setString(
+      _kDiy,
+      jsonEncode(list.map((e) => e.toJson()).toList()),
     );
   }
 

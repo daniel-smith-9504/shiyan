@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../content/catalog.dart';
 import '../core/storage.dart';
+import '../domain/diy.dart';
 import '../domain/models.dart';
 
 /// 全局应用状态
@@ -14,6 +15,7 @@ class AppState extends ChangeNotifier {
   List<Bookmark> bookmarks = [];
   List<Entitlement> entitlements = [];
   List<ExamPaper> papers = [];
+  List<DiyExperiment> diyExperiments = [];
   bool soundEnabled = true;
   bool ready = false;
 
@@ -57,6 +59,7 @@ class AppState extends ChangeNotifier {
       await Storage.saveEntitlements(entitlements);
     }
     papers = await Storage.loadPapers();
+    diyExperiments = await Storage.loadDiyExperiments();
     soundEnabled = await Storage.loadSound();
     ready = true;
     notifyListeners();
@@ -166,6 +169,19 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
+  // ───────────────────────── DIY 实验室 ─────────────────────────
+  Future<void> addDiy(DiyExperiment e) async {
+    diyExperiments.insert(0, e);
+    await Storage.saveDiyExperiments(diyExperiments);
+    notifyListeners();
+  }
+
+  Future<void> removeDiy(String id) async {
+    diyExperiments.removeWhere((e) => e.id == id);
+    await Storage.saveDiyExperiments(diyExperiments);
+    notifyListeners();
+  }
+
   // ───────────────────────── 设置 ─────────────────────────
   Future<void> setSound(bool value) async {
     soundEnabled = value;
@@ -180,6 +196,7 @@ class AppState extends ChangeNotifier {
     attempts = [];
     bookmarks = [];
     papers = [];
+    diyExperiments = [];
     entitlements = defaultEntitlements;
     ready = true;
     notifyListeners();
