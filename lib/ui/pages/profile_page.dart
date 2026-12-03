@@ -9,6 +9,7 @@ import '../../state/tutor.dart';
 import '../widgets/common.dart';
 import 'diy_page.dart';
 import 'experiment_page.dart';
+import 'plan_page.dart';
 import 'practice_page.dart';
 
 /// 我的
@@ -292,6 +293,37 @@ class ProfilePage extends StatelessWidget {
                       state.diyExperiments.isEmpty
                           ? '还没有保存过装置，去拼装一个吧'
                           : '已保存 ${state.diyExperiments.length} 个装置',
+                      style: const TextStyle(
+                          color: AppColors.textDim, fontSize: 13),
+                    ),
+                  ),
+                  const Icon(Icons.chevron_right_rounded,
+                      size: 18, color: AppColors.textFaint),
+                ],
+              ),
+            ),
+            const SizedBox(height: 24),
+            const SectionTitle(
+              title: '学习计划',
+              icon: Icons.calendar_month_rounded,
+              color: AppColors.success,
+            ),
+            const SizedBox(height: 12),
+            LabCard(
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const PlanPage()),
+              ),
+              child: Row(
+                children: [
+                  const Icon(Icons.event_note_rounded,
+                      size: 20, color: AppColors.success),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      state.plans.isEmpty
+                          ? '还没有学习计划，去排一份吧'
+                          : '共 ${state.plans.length} 份计划，'
+                              '已完成 ${state.plans.fold<int>(0, (a, p) => a + p.doneCount)} 个任务',
                       style: const TextStyle(
                           color: AppColors.textDim, fontSize: 13),
                     ),

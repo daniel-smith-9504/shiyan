@@ -4,6 +4,7 @@ import '../content/catalog.dart';
 import '../core/storage.dart';
 import '../domain/diy.dart';
 import '../domain/models.dart';
+import '../domain/plan.dart';
 
 /// 全局应用状态
 class AppState extends ChangeNotifier {
@@ -16,6 +17,7 @@ class AppState extends ChangeNotifier {
   List<Entitlement> entitlements = [];
   List<ExamPaper> papers = [];
   List<DiyExperiment> diyExperiments = [];
+  List<StudyPlan> plans = [];
   bool soundEnabled = true;
   bool ready = false;
 
@@ -60,6 +62,7 @@ class AppState extends ChangeNotifier {
     }
     papers = await Storage.loadPapers();
     diyExperiments = await Storage.loadDiyExperiments();
+    plans = await Storage.loadStudyPlans();
     soundEnabled = await Storage.loadSound();
     ready = true;
     notifyListeners();
@@ -169,7 +172,37 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
-  // ───────────────────────── DIY 实验室 ─────────────────────────
+  // ───────────────────────── 学习计划 ─────────────────────────
+  Future<void> addPlan(StudyPlan plan) async {
+    plans.insert(0, plan);
+    await Storage.saveStudyPlans(plans);
+    notifyListeners();
+  }
+
+  Future<void> removePlan(String id) async {
+    plans.removeWhere((p) => p.id == id);
+    await Storage.saveStudyPlans(plans);
+    notifyListeners();
+  }
+
+  Future<void> togglePlanTask(String planId, String taskId) async {
+    final i = plans.indexWhere((p) => p.id == planId);
+    if (i < 0) return;
+    final plan = plans[i];
+    final j = plan.tasks.indexWhere((t) => t.id == taskId);
+    if (j < 0) return;
+    final t = plan.tasks[j];
+    final next = t.copyWith(
+      done: !t.done,
+      doneAt: t.done ? null : DateTime.now(),
+    );
+    final tasks = [...plan.tasks]..[j] = next;
+    plans[i] = plan.copyWith(tasks: tasks);
+    await Storage.saveStudyPlans(plans);
+    notifyListeners();
+  }
+
+  /// ───────────────────────── DIY 实验室 ─────────────────────────
   Future<void> addDiy(DiyExperiment e) async {
     diyExperiments.insert(0, e);
     await Storage.saveDiyExperiments(diyExperiments);
@@ -197,6 +230,7 @@ class AppState extends ChangeNotifier {
     bookmarks = [];
     papers = [];
     diyExperiments = [];
+    plans = [];
     entitlements = defaultEntitlements;
     ready = true;
     notifyListeners();

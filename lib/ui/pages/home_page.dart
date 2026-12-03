@@ -13,6 +13,7 @@ import 'diy_page.dart';
 import 'exam_page.dart';
 import 'experiment_page.dart';
 import 'explore_page.dart';
+import 'plan_page.dart';
 
 /// 首页
 class HomePage extends StatefulWidget {
@@ -269,6 +270,18 @@ class _HomePageState extends State<HomePage> {
                           subtitle: '自己拼装装置',
                           onTap: () => Navigator.of(context).push(
                             MaterialPageRoute(builder: (_) => const DiyPage()),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: _ShortcutCard(
+                          icon: Icons.calendar_month_rounded,
+                          color: AppColors.success,
+                          title: '学习计划',
+                          subtitle: '按天排任务',
+                          onTap: () => Navigator.of(context).push(
+                            MaterialPageRoute(builder: (_) => const PlanPage()),
                           ),
                         ),
                       ),

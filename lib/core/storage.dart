@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../domain/diy.dart';
 import '../domain/models.dart';
+import '../domain/plan.dart';
 
 /// 本地存储
 class Storage {
@@ -18,6 +19,7 @@ class Storage {
   static const _kPapers = 'papers';
   static const _kSettings = 'settings';
   static const _kDiy = 'diyExperiments';
+  static const _kPlans = 'studyPlans';
 
   static SharedPreferences? _prefs;
 
@@ -105,6 +107,28 @@ class Storage {
     await p.setString(
       _kBookmarks,
       jsonEncode(bookmarks.map((e) => e.toJson()).toList()),
+    );
+  }
+
+  /// 学习计划
+  static Future<List<StudyPlan>> loadStudyPlans() async {
+    final p = await _p;
+    final raw = p.getString(_kPlans);
+    if (raw == null) return [];
+    try {
+      return (jsonDecode(raw) as List)
+          .map((e) => StudyPlan.fromJson(e as Map<String, dynamic>))
+          .toList();
+    } catch (_) {
+      return [];
+    }
+  }
+
+  static Future<void> saveStudyPlans(List<StudyPlan> list) async {
+    final p = await _p;
+    await p.setString(
+      _kPlans,
+      jsonEncode(list.map((e) => e.toJson()).toList()),
     );
   }
 
