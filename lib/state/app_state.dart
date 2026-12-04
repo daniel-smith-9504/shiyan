@@ -7,6 +7,7 @@ import '../core/storage.dart';
 import '../domain/diy.dart';
 import '../domain/models.dart';
 import '../domain/plan.dart';
+import '../domain/textbook.dart';
 
 /// 全局应用状态
 class AppState extends ChangeNotifier {
@@ -21,6 +22,7 @@ class AppState extends ChangeNotifier {
   List<DiyExperiment> diyExperiments = [];
   List<StudyPlan> plans = [];
   bool soundEnabled = true;
+  Textbook textbook = Textbook.renjiao;
   bool ready = false;
 
   /// 全部权益默认解锁且免费
@@ -66,6 +68,7 @@ class AppState extends ChangeNotifier {
     diyExperiments = await Storage.loadDiyExperiments();
     plans = await Storage.loadStudyPlans();
     soundEnabled = await Storage.loadSound();
+    textbook = await Storage.loadTextbook();
     ready = true;
     notifyListeners();
   }
@@ -235,6 +238,7 @@ class AppState extends ChangeNotifier {
       diyExperiments: diyExperiments,
       plans: plans,
       soundEnabled: soundEnabled,
+      textbook: textbook,
       exportedAt: DateTime.now(),
     );
     return FileIo.saveTextFile(Backup.suggestFilename(), backup.encode());
@@ -264,6 +268,7 @@ class AppState extends ChangeNotifier {
     diyExperiments = backup.diyExperiments;
     plans = backup.plans;
     soundEnabled = backup.soundEnabled;
+    textbook = backup.textbook;
 
     await Storage.saveProfile(profile);
     await Storage.saveProgress(progress);
@@ -273,6 +278,7 @@ class AppState extends ChangeNotifier {
     await Storage.saveDiyExperiments(diyExperiments);
     await Storage.saveStudyPlans(plans);
     await Storage.saveSound(soundEnabled);
+    await Storage.saveTextbook(textbook);
     notifyListeners();
   }
 
@@ -280,6 +286,13 @@ class AppState extends ChangeNotifier {
   Future<void> setSound(bool value) async {
     soundEnabled = value;
     await Storage.saveSound(value);
+    notifyListeners();
+  }
+
+  /// 切换教材版本
+  Future<void> setTextbook(Textbook value) async {
+    textbook = value;
+    await Storage.saveTextbook(value);
     notifyListeners();
   }
 
@@ -293,6 +306,7 @@ class AppState extends ChangeNotifier {
     diyExperiments = [];
     plans = [];
     entitlements = defaultEntitlements;
+    textbook = Textbook.renjiao;
     ready = true;
     notifyListeners();
   }

@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../content/catalog.dart';
 import '../../core/theme.dart';
 import '../../domain/models.dart';
+import '../../domain/textbook.dart';
 import '../../state/app_state.dart';
 import '../../state/tutor.dart';
 import '../widgets/common.dart';
@@ -136,6 +137,26 @@ class ProfilePage extends StatelessWidget {
                           onSelected: (_) => context
                               .read<AppState>()
                               .updateProfile(stage: s),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+                  const Text(
+                    '教材版本',
+                    style: TextStyle(color: AppColors.textDim, fontSize: 12.5),
+                  ),
+                  const SizedBox(height: 8),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      for (final t in Textbook.values)
+                        ChoiceChip(
+                          label: Text(t.label),
+                          selected: state.textbook == t,
+                          onSelected: (_) => context
+                              .read<AppState>()
+                              .setTextbook(t),
                         ),
                     ],
                   ),

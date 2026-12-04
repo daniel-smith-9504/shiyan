@@ -5,6 +5,7 @@ import '../../content/catalog.dart';
 import '../../content/modules.dart';
 import '../../core/theme.dart';
 import '../../domain/models.dart';
+import '../../domain/textbook.dart';
 import '../../state/app_state.dart';
 import '../../state/tutor.dart';
 import '../widgets/common.dart';
@@ -14,6 +15,7 @@ import 'exam_page.dart';
 import 'experiment_page.dart';
 import 'explore_page.dart';
 import 'plan_page.dart';
+import 'textbook_page.dart';
 
 /// 首页
 class HomePage extends StatefulWidget {
@@ -222,6 +224,17 @@ class _HomePageState extends State<HomePage> {
                     child: _ExperimentCard(experiment: exp, progress: p),
                   );
                 },
+              ),
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 4, 20, 0),
+                  child: _TextbookEntry(
+                    textbook: state.textbook,
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute(builder: (_) => const TextbookPage()),
+                    ),
+                  ),
+                ),
               ),
               SliverToBoxAdapter(
                 child: Padding(
@@ -557,6 +570,62 @@ class _ExperimentCard extends StatelessWidget {
               ),
             ],
           ),
+        ],
+      ),
+    );
+  }
+}
+
+/// 教材同步入口
+class _TextbookEntry extends StatelessWidget {
+  const _TextbookEntry({required this.textbook, required this.onTap});
+
+  final Textbook textbook;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return LabCard(
+      onTap: onTap,
+      padding: const EdgeInsets.all(14),
+      color: AppColors.primary.withValues(alpha: 0.07),
+      borderColor: AppColors.primary.withValues(alpha: 0.25),
+      child: Row(
+        children: [
+          Container(
+            width: 40,
+            height: 40,
+            decoration: BoxDecoration(
+              color: AppColors.primary.withValues(alpha: 0.16),
+              borderRadius: BorderRadius.circular(AppRadius.md),
+            ),
+            child: const Icon(Icons.menu_book_rounded,
+                size: 20, color: AppColors.primary),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  '教材同步',
+                  style: TextStyle(
+                    color: AppColors.text,
+                    fontSize: 14.5,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(height: 3),
+                Text(
+                  '当前：${textbook.label} · 按课本章节找实验',
+                  style: const TextStyle(
+                      color: AppColors.textDim, fontSize: 12),
+                ),
+              ],
+            ),
+          ),
+          const Icon(Icons.chevron_right_rounded,
+              size: 20, color: AppColors.primary),
         ],
       ),
     );

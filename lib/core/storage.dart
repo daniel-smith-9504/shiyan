@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../domain/diy.dart';
 import '../domain/models.dart';
 import '../domain/plan.dart';
+import '../domain/textbook.dart';
 
 /// 本地存储
 class Storage {
@@ -207,6 +208,22 @@ class Storage {
   static Future<void> saveSound(bool value) async {
     final p = await _p;
     await p.setBool('$_kSettings.sound', value);
+  }
+
+  /// 选用的教材版本
+  static Future<Textbook> loadTextbook() async {
+    final p = await _p;
+    final name = p.getString('$_kSettings.textbook');
+    if (name == null) return Textbook.renjiao;
+    return Textbook.values.firstWhere(
+      (t) => t.name == name,
+      orElse: () => Textbook.renjiao,
+    );
+  }
+
+  static Future<void> saveTextbook(Textbook textbook) async {
+    final p = await _p;
+    await p.setString('$_kSettings.textbook', textbook.name);
   }
 
   static Future<void> clearAll() async {

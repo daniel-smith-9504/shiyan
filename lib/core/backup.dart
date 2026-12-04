@@ -3,6 +3,7 @@ import 'dart:convert';
 import '../domain/diy.dart';
 import '../domain/models.dart';
 import '../domain/plan.dart';
+import '../domain/textbook.dart';
 
 /// 学习记录备份。
 ///
@@ -22,6 +23,7 @@ class Backup {
     required this.plans,
     required this.soundEnabled,
     required this.exportedAt,
+    this.textbook = Textbook.renjiao,
   });
 
   static const String appId = 'kaiwu_lab';
@@ -36,6 +38,7 @@ class Backup {
   final List<StudyPlan> plans;
   final bool soundEnabled;
   final DateTime exportedAt;
+  final Textbook textbook;
 
   /// 序列化为 JSON 文本（带缩进，方便用户肉眼核对）。
   String encode() {
@@ -52,6 +55,7 @@ class Backup {
         'diyExperiments': diyExperiments.map((e) => e.toJson()).toList(),
         'plans': plans.map((e) => e.toJson()).toList(),
         'soundEnabled': soundEnabled,
+        'textbook': textbook.name,
       },
     };
     return const JsonEncoder.withIndent('  ').convert(map);
@@ -87,6 +91,10 @@ class Backup {
       plans:
           _decodeList<StudyPlan>(data['plans'], (m) => StudyPlan.fromJson(m)),
       soundEnabled: data['soundEnabled'] as bool? ?? true,
+      textbook: Textbook.values.firstWhere(
+        (t) => t.name == data['textbook'],
+        orElse: () => Textbook.renjiao,
+      ),
       exportedAt: DateTime.fromMillisecondsSinceEpoch(
           (decoded['exportedAt'] as num?)?.toInt() ??
               DateTime.now().millisecondsSinceEpoch),
