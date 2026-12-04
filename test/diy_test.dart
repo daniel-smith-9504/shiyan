@@ -127,13 +127,67 @@ void main() {
         parts: const ['power-supply', 'resistor', 'ammeter'],
         createdAt: DateTime.fromMillisecondsSinceEpoch(1700000000000),
         note: '备注',
+        params: const {'0:power-supply:emf': 9, '1:resistor:R': 20},
       );
       final back = DiyExperiment.fromJson(e.toJson());
       expect(back.id, e.id);
       expect(back.name, e.name);
       expect(back.parts, e.parts);
       expect(back.note, e.note);
+      expect(back.params, e.params);
       expect(back.createdAt.millisecondsSinceEpoch, e.createdAt.millisecondsSinceEpoch);
+    });
+
+    test('旧版没有参数字段的备份也能读出来', () {
+      final back = DiyExperiment.fromJson({
+        'id': 'diy-old',
+        'name': '旧装置',
+        'parts': ['resistor'],
+        'createdAt': 1700000000000,
+        'note': '',
+      });
+      expect(back.params, isEmpty);
+      expect(back.parts, ['resistor']);
+    });
+  });
+
+  group('自由操作台的参数调节', () {
+    test('调大电源电动势，电流随之变大', () {
+      final parts = ['power-supply', 'resistor'];
+      final base = DiyCalculator.compute(parts);
+      final boosted = DiyCalculator.compute(parts, overrides: {
+        DiyCalculator.paramKey(0, 'power-supply', 'emf'): 12,
+        DiyCalculator.paramKey(0, 'power-supply', 'r'): 0,
+        DiyCalculator.paramKey(1, 'resistor', 'R'): 10,
+      });
+      expect(boosted.readings['current']!.value, greaterThan(base.readings['current']!.value));
+      expect(boosted.readings['current']!.value, closeTo(1.2, 0.02));
+    });
+
+    test('改变电阻会改变总电阻与电流', () {
+      final r10 = DiyCalculator.compute(['power-supply', 'resistor'], overrides: {
+        DiyCalculator.paramKey(0, 'power-supply', 'emf'): 10,
+        DiyCalculator.paramKey(0, 'power-supply', 'r'): 0,
+        DiyCalculator.paramKey(1, 'resistor', 'R'): 10,
+      });
+      final r20 = DiyCalculator.compute(['power-supply', 'resistor'], overrides: {
+        DiyCalculator.paramKey(0, 'power-supply', 'emf'): 10,
+        DiyCalculator.paramKey(0, 'power-supply', 'r'): 0,
+        DiyCalculator.paramKey(1, 'resistor', 'R'): 20,
+      });
+      expect(r20.readings['current']!.value, lessThan(r10.readings['current']!.value));
+      expect(r20.readings['resistance']!.value, closeTo(20, 0.01));
+    });
+
+    test('同一个器材重复摆放时，各自的参数互不影响', () {
+      final parts = ['power-supply', 'resistor', 'resistor'];
+      final withSecond = DiyCalculator.compute(parts, overrides: {
+        DiyCalculator.paramKey(0, 'power-supply', 'emf'): 10,
+        DiyCalculator.paramKey(0, 'power-supply', 'r'): 0,
+        DiyCalculator.paramKey(1, 'resistor', 'R'): 10,
+        DiyCalculator.paramKey(2, 'resistor', 'R'): 30,
+      });
+      expect(withSecond.readings['resistance']!.value, closeTo(40, 0.01));
     });
   });
 }

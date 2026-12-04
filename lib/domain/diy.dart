@@ -93,6 +93,7 @@ class DiyExperiment {
     required this.parts,
     required this.createdAt,
     this.note = '',
+    this.params = const {},
   });
 
   final String id;
@@ -104,12 +105,16 @@ class DiyExperiment {
   final DateTime createdAt;
   final String note;
 
+  /// 用户调整过的参数值，键由 [DiyCalculator.paramKey] 生成
+  final Map<String, double> params;
+
   Map<String, dynamic> toJson() => {
         'id': id,
         'name': name,
         'parts': parts,
         'createdAt': createdAt.millisecondsSinceEpoch,
         'note': note,
+        'params': params,
       };
 
   factory DiyExperiment.fromJson(Map<String, dynamic> json) => DiyExperiment(
@@ -119,6 +124,9 @@ class DiyExperiment {
         createdAt: DateTime.fromMillisecondsSinceEpoch(
             (json['createdAt'] as num?)?.toInt() ?? 0),
         note: json['note'] as String? ?? '',
+        params: ((json['params'] as Map?) ?? const {}).map(
+          (k, v) => MapEntry(k.toString(), (v as num).toDouble()),
+        ),
       );
 }
 
@@ -401,7 +409,18 @@ class PartLibrary {
 class DiyCalculator {
   const DiyCalculator._();
 
-  static DiyResult compute(List<String> partIds) {
+  /// 生成一个器材参数的覆盖键
+  static String paramKey(int index, String partId, String key) =>
+      '$index:$partId:$key';
+
+  /// 计算拼装结果。
+  ///
+  /// [overrides] 里存的是用户在操作台上调过的参数值，
+  /// 键由 [paramKey] 生成；没有覆盖的参数用器材的默认值。
+  static DiyResult compute(
+    List<String> partIds, {
+    Map<String, double> overrides = const {},
+  }) {
     final readings = <String, DiyReading>{};
     final equations = <String>[];
     final warnings = <String>[];
@@ -420,35 +439,43 @@ class DiyCalculator {
     int beakerCount = 0;
     int ropeSegments = 1;
 
-    for (final id in partIds) {
+    double val(int index, Part part, String key) =>
+        overrides[paramKey(index, part.id, key)] ??
+        part.inputs[key]!.defaultValue;
+
+    for (var i = 0; i < partIds.length; i++) {
+      final id = partIds[i];
       final part = PartLibrary.byId(id);
       if (part == null) continue;
       switch (part.id) {
         case 'battery':
         case 'power-supply':
           hasSource = true;
-          emf += part.inputs['emf']!.defaultValue;
-          internalR += part.inputs['r']?.defaultValue ?? 0;
+          emf += val(i, part, 'emf');
+          internalR += part.inputs.containsKey('r')
+              ? overrides[paramKey(i, part.id, 'r')] ??
+                  part.inputs['r']!.defaultValue
+              : 0;
         case 'resistor':
         case 'lamp':
         case 'motor':
         case 'rheostat':
           hasLoad = true;
-          totalR += part.inputs['R']!.defaultValue;
+          totalR += val(i, part, 'R');
         case 'ammeter':
         case 'voltmeter':
           hasMeter = true;
         case 'beaker-water':
-          waterDepth += part.inputs['h']!.defaultValue / 100;
-          liquidRho += part.inputs['rho']!.defaultValue;
+          waterDepth += val(i, part, 'h') / 100;
+          liquidRho += val(i, part, 'rho');
           beakerCount++;
         case 'spring':
-          springK += part.inputs['k']!.defaultValue;
+          springK += val(i, part, 'k');
         case 'block':
-          mass += part.inputs['m']!.defaultValue;
-          objectRho = part.inputs['rhoObj']!.defaultValue;
+          mass += val(i, part, 'm');
+          objectRho = val(i, part, 'rhoObj');
         case 'pulley':
-          ropeSegments = part.inputs['n']!.defaultValue.round();
+          ropeSegments = val(i, part, 'n').round();
       }
     }
 

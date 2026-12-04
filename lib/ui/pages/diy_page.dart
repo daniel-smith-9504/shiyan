@@ -5,10 +5,12 @@ import '../../core/theme.dart';
 import '../../domain/diy.dart';
 import '../../state/app_state.dart';
 import '../widgets/common.dart';
+import '../widgets/diy_canvas.dart';
 
-/// DIY 实验室：自己拼装实验装置
+/// 自由操作台
 ///
-/// 左侧是器材库，右侧是已拼装的装置与推导出的读数。
+/// 不受课本步骤限制：左侧器材库随便拿，右侧画布实时画出装置，
+/// 每件器材的参数都能拖动调节，读数与公式随之更新。
 /// 拼好的装置可以保存下来，在「我的」页面查看和继续编辑。
 class DiyPage extends StatefulWidget {
   const DiyPage({super.key});
@@ -19,17 +21,23 @@ class DiyPage extends StatefulWidget {
 
 class _DiyPageState extends State<DiyPage> {
   PartCategory _category = PartCategory.source;
+
+  /// 已拼装的器材（可重复）
   final List<String> _placed = [];
+
+  /// 调过的参数值，键由 DiyCalculator.paramKey 生成
+  final Map<String, double> _params = {};
+
   String _name = '';
 
   @override
   Widget build(BuildContext context) {
     final state = context.watch<AppState>();
-    final result = DiyCalculator.compute(_placed);
+    final result = DiyCalculator.compute(_placed, overrides: _params);
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('我的实验室'),
+        title: const Text('自由操作台'),
         actions: [
           IconButton(
             tooltip: '保存装置',
@@ -169,7 +177,10 @@ class _DiyPageState extends State<DiyPage> {
                           color: AppColors.textFaint, fontSize: 12)),
                   if (_placed.isNotEmpty)
                     TextButton(
-                      onPressed: () => setState(_placed.clear),
+                      onPressed: () => setState(() {
+                        _placed.clear();
+                        _params.clear();
+                      }),
                       child: const Text('清空'),
                     ),
                 ],
@@ -192,7 +203,11 @@ class _DiyPageState extends State<DiyPage> {
                     for (var i = 0; i < _placed.length; i++)
                       InputChip(
                         label: Text(PartLibrary.byId(_placed[i])?.name ?? _placed[i]),
-                        onDeleted: () => setState(() => _placed.removeAt(i)),
+                        onDeleted: () => setState(() {
+                          _placed.removeAt(i);
+                          // 下标变了，之前的参数覆盖不再对应，统一清掉
+                          _params.clear();
+                        }),
                         deleteIcon: const Icon(Icons.close, size: 15),
                         backgroundColor: AppColors.bgPanel,
                         labelStyle: const TextStyle(
@@ -233,6 +248,12 @@ class _DiyPageState extends State<DiyPage> {
           ),
         ),
         const SizedBox(height: 14),
+        LabCard(
+          padding: const EdgeInsets.all(10),
+          child: DiyCanvas(parts: List.of(_placed)),
+        ),
+        const SizedBox(height: 14),
+        if (_placed.isNotEmpty) _buildParamPanel(),
         if (result.readings.isNotEmpty) ...[
           LabCard(
             child: Column(
@@ -340,8 +361,10 @@ class _DiyPageState extends State<DiyPage> {
                   for (final c in PartCategory.values)
                     ActionChip(
                       label: Text(c.label),
-                      onPressed: () => setState(
-                          () => _placed.addAll(DiyCalculator.presets(c))),
+                      onPressed: () => setState(() {
+                        _placed.addAll(DiyCalculator.presets(c));
+                        _params.clear();
+                      }),
                       backgroundColor: AppColors.bgPanel,
                       labelStyle: const TextStyle(
                           color: AppColors.textDim, fontSize: 12),
@@ -395,6 +418,9 @@ class _DiyPageState extends State<DiyPage> {
                         _placed
                           ..clear()
                           ..addAll(e.parts);
+                        _params
+                          ..clear()
+                          ..addAll(e.params);
                         _name = e.name;
                       }),
                     ),
@@ -412,6 +438,77 @@ class _DiyPageState extends State<DiyPage> {
     );
   }
 
+  /// 参数调节面板：每件器材自带的可调物理量
+  Widget _buildParamPanel() {
+    final rows = <Widget>[];
+    for (var i = 0; i < _placed.length; i++) {
+      final part = PartLibrary.byId(_placed[i]);
+      if (part == null || part.inputs.isEmpty) continue;
+      rows.add(Padding(
+        padding: const EdgeInsets.only(top: 10),
+        child: Text(
+          '${i + 1}. ${part.name}',
+          style: const TextStyle(
+              color: AppColors.text, fontSize: 12.5, fontWeight: FontWeight.w600),
+        ),
+      ));
+      for (final entry in part.inputs.entries) {
+        final key = DiyCalculator.paramKey(i, part.id, entry.key);
+        final param = entry.value;
+        final value = _params[key] ?? param.defaultValue;
+        rows.add(Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const SizedBox(height: 6),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    '${param.name}（${param.symbol}）',
+                    style: const TextStyle(
+                        color: AppColors.textDim, fontSize: 11.5),
+                  ),
+                ),
+                Text(
+                  '${_fmt(value)}${param.unit.isEmpty ? '' : ' ${param.unit}'}',
+                  style: const TextStyle(
+                      color: AppColors.primary,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600),
+                ),
+              ],
+            ),
+            Slider(
+              value: value.clamp(param.min, param.max),
+              min: param.min,
+              max: param.max,
+              onChanged: (v) => setState(() => _params[key] = v),
+            ),
+          ],
+        ));
+      }
+    }
+    if (rows.isEmpty) return const SizedBox.shrink();
+    return LabCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const SectionTitle(
+            title: '自由调节',
+            icon: Icons.tune_rounded,
+            subtitle: '随便改，读数会立刻跟着变',
+          ),
+          ...rows,
+        ],
+      ),
+    );
+  }
+
+  static String _fmt(double v) {
+    if ((v - v.roundToDouble()).abs() < 1e-9) return v.toStringAsFixed(0);
+    return v.toStringAsFixed(1);
+  }
+
   Future<void> _save() async {
     final name = _name.trim().isEmpty
         ? '我的装置 ${DateTime.now().month}/${DateTime.now().day}'
@@ -422,6 +519,7 @@ class _DiyPageState extends State<DiyPage> {
             name: name,
             parts: List.of(_placed),
             createdAt: DateTime.now(),
+            params: Map.of(_params),
           ),
         );
     if (!mounted) return;
