@@ -39,6 +39,21 @@ class StepBuilder {
     return this;
   }
 
+  /// 完成条件：多个读数同时达到目标值
+  ///
+  /// 与连续调用 [when] 不同，这里的条件是「与」的关系。
+  StepBuilder whenAll(List<(String, double)> targets) {
+    done = (s) {
+      for (final (key, value) in targets) {
+        if (!s.numbers.containsKey(key)) return false;
+        final tolerance = value.abs() * 0.02 + 1e-9;
+        if ((s.numbers[key]! - value).abs() > tolerance) return false;
+      }
+      return true;
+    };
+    return this;
+  }
+
   /// 完成条件：[key] 大于等于 [value]
   StepBuilder atLeast(String key, double value) {
     done = (s) => (s.numbers[key] ?? double.negativeInfinity) >= value;

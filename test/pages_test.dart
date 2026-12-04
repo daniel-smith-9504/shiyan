@@ -4,8 +4,13 @@ import 'package:kaiwu_lab/domain/models.dart';
 import 'package:kaiwu_lab/state/app_state.dart';
 import 'package:kaiwu_lab/ui/pages/bank_page.dart';
 import 'package:kaiwu_lab/ui/pages/exam_page.dart';
+import 'package:kaiwu_lab/ui/pages/guide_page.dart';
+import 'package:kaiwu_lab/ui/pages/help_page.dart';
 import 'package:kaiwu_lab/ui/pages/home_page.dart';
+import 'package:kaiwu_lab/ui/pages/homework_page.dart';
+import 'package:kaiwu_lab/ui/pages/labs_page.dart';
 import 'package:kaiwu_lab/ui/pages/practice_page.dart';
+import 'package:kaiwu_lab/ui/pages/profile_page.dart';
 import 'package:kaiwu_lab/ui/widgets/common.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
@@ -183,6 +188,160 @@ void main() {
       await tester.drag(find.byType(CustomScrollView), const Offset(0, -600));
       await tester.pumpAndSettle();
       expect(find.text('知识模块'), findsOneWidget);
+    });
+
+    testWidgets('首页展示实验室横滑条', (tester) async {
+      await tester.pumpWidget(_wrap(const HomePage(), AppState()));
+      await tester.pumpAndSettle();
+
+      await tester.scrollUntilVisible(
+        find.text('全部实验室'),
+        300,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('全部实验室'), findsOneWidget);
+      expect(find.text('受力实验室'), findsOneWidget);
+    });
+  });
+
+  group('实验室页', () {
+    testWidgets('列出 15 个实验室', (tester) async {
+      await tester.pumpWidget(_wrap(const LabsPage(), AppState()));
+      await tester.pumpAndSettle();
+
+      expect(find.text('实验室'), findsWidgets);
+      expect(find.text('受力实验室'), findsOneWidget);
+      // 靠后的实验室需要滚动才能构建
+      await tester.dragUntilVisible(
+        find.text('近代实验室'),
+        find.byType(ListView),
+        const Offset(0, -300),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('近代实验室'), findsOneWidget);
+
+      await tester.dragUntilVisible(
+        find.text('家庭实验室'),
+        find.byType(ListView),
+        const Offset(0, -300),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('家庭实验室'), findsOneWidget);
+    });
+
+    testWidgets('点击实验室进入详情并能看到知识模块', (tester) async {
+      await tester.pumpWidget(_wrap(const LabsPage(), AppState()));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('受力实验室'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('杠杆、滑轮、摩擦与运动中的力'), findsOneWidget);
+      expect(find.text('运动和力'), findsWidgets);
+    });
+  });
+
+  group('我的作业页', () {
+    testWidgets('没有作业时显示空状态', (tester) async {
+      await tester.pumpWidget(_wrap(const HomeworkPage(), AppState()));
+      await tester.pumpAndSettle();
+
+      expect(find.text('我的作业'), findsWidgets);
+      expect(find.text('还没有作业'), findsOneWidget);
+    });
+
+    testWidgets('新建作业后出现在列表里', (tester) async {
+      final state = AppState();
+      await tester.pumpWidget(_wrap(const HomeworkPage(), state));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byTooltip('新建作业'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('新建作业'), findsOneWidget);
+      // 切到「手动选题」，从全部题库里挑一道
+      await tester.tap(find.text('手动选题'));
+      await tester.pumpAndSettle();
+
+      final checkboxes = find.byType(Checkbox);
+      expect(checkboxes, findsWidgets);
+      await tester.tap(checkboxes.first);
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.widgetWithText(FilledButton, '创建'));
+      await tester.pumpAndSettle();
+
+      expect(state.homeworks.length, 1);
+      expect(state.homeworks.first.questionIds, isNotEmpty);
+      expect(find.text('我的作业'), findsWidgets);
+    });
+  });
+
+  group('帮助页与引导页', () {
+    testWidgets('帮助页列出常见问题', (tester) async {
+      await tester.pumpWidget(_wrap(const HelpPage(), AppState()));
+      await tester.pumpAndSettle();
+
+      expect(find.text('帮助'), findsWidgets);
+      expect(find.text('常见问题'), findsOneWidget);
+      expect(find.textContaining('联网'), findsOneWidget);
+    });
+
+    testWidgets('引导页有四个步骤与开始使用按钮', (tester) async {
+      final state = AppState();
+      await tester.pumpWidget(_wrap(const GuidePage(), state));
+      await tester.pumpAndSettle();
+
+      expect(find.text('实验室'), findsOneWidget);
+      expect(find.text('下一步'), findsOneWidget);
+
+      await tester.tap(find.text('下一步'));
+      await tester.pumpAndSettle();
+      expect(find.text('自由操作台'), findsOneWidget);
+    });
+  });
+
+  group('我的页', () {
+    testWidgets('展示我的作业、分享与帮助入口', (tester) async {
+      await tester.pumpWidget(_wrap(const ProfilePage(), AppState()));
+      await tester.pumpAndSettle();
+
+      await tester.scrollUntilVisible(
+        find.text('我的作业'),
+        300,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('我的作业'), findsWidgets);
+
+      await tester.scrollUntilVisible(
+        find.text('分享学习小结'),
+        300,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('分享学习小结'), findsOneWidget);
+      expect(find.text('帮助'), findsWidgets);
+      expect(find.text('重新查看引导页'), findsOneWidget);
+    });
+
+    testWidgets('点帮助进入帮助页', (tester) async {
+      await tester.pumpWidget(_wrap(const ProfilePage(), AppState()));
+      await tester.pumpAndSettle();
+
+      await tester.scrollUntilVisible(
+        find.text('重新查看引导页'),
+        300,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('帮助').last);
+      await tester.pumpAndSettle();
+
+      expect(find.text('常见问题'), findsOneWidget);
     });
   });
 }

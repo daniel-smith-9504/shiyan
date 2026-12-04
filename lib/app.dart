@@ -5,6 +5,7 @@ import 'core/theme.dart';
 import 'state/app_state.dart';
 import 'ui/pages/bank_page.dart';
 import 'ui/pages/explore_page.dart';
+import 'ui/pages/guide_page.dart';
 import 'ui/pages/home_page.dart';
 import 'ui/pages/profile_page.dart';
 
@@ -58,9 +59,14 @@ class _RootShell extends StatelessWidget {
         ),
       );
     }
+    if (!state.guideSeen) {
+      return const GuidePage(onFinished: _noop);
+    }
     return const HomeShell();
   }
 }
+
+void _noop() {}
 
 /// 底部导航外壳
 class HomeShell extends StatefulWidget {

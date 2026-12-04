@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../domain/diy.dart';
+import '../domain/homework.dart';
 import '../domain/models.dart';
 import '../domain/plan.dart';
 import '../domain/textbook.dart';
@@ -21,6 +22,7 @@ class Storage {
   static const _kSettings = 'settings';
   static const _kDiy = 'diyExperiments';
   static const _kPlans = 'studyPlans';
+  static const _kHomeworks = 'homeworks';
 
   static SharedPreferences? _prefs;
 
@@ -155,6 +157,28 @@ class Storage {
     );
   }
 
+  /// 我的作业
+  static Future<List<Homework>> loadHomeworks() async {
+    final p = await _p;
+    final raw = p.getString(_kHomeworks);
+    if (raw == null) return [];
+    try {
+      return (jsonDecode(raw) as List)
+          .map((e) => Homework.fromJson(e as Map<String, dynamic>))
+          .toList();
+    } catch (_) {
+      return [];
+    }
+  }
+
+  static Future<void> saveHomeworks(List<Homework> list) async {
+    final p = await _p;
+    await p.setString(
+      _kHomeworks,
+      jsonEncode(list.map((e) => e.toJson()).toList()),
+    );
+  }
+
   /// 权益
   static Future<List<Entitlement>> loadEntitlements() async {
     final p = await _p;
@@ -226,6 +250,17 @@ class Storage {
     await p.setString('$_kSettings.textbook', textbook.name);
   }
 
+  /// 是否已经看过首次引导页
+  static Future<bool> loadGuideSeen() async {
+    final p = await _p;
+    return p.getBool('$_kSettings.guideSeen') ?? false;
+  }
+
+  static Future<void> saveGuideSeen(bool value) async {
+    final p = await _p;
+    await p.setBool('$_kSettings.guideSeen', value);
+  }
+
   static Future<void> clearAll() async {
     final p = await _p;
     await p.remove(_kProfile);
@@ -234,6 +269,9 @@ class Storage {
     await p.remove(_kBookmarks);
     await p.remove(_kEntitlements);
     await p.remove(_kPapers);
+    await p.remove(_kDiy);
+    await p.remove(_kPlans);
+    await p.remove(_kHomeworks);
     await p.remove(_kSettings);
   }
 }
@@ -252,6 +290,8 @@ extension SubjectColor on Subject {
         return const Color(0xFF7C6BFF);
       case Subject.technology:
         return const Color(0xFFB07CFF);
+      case Subject.science:
+        return const Color(0xFF00C2A8);
     }
   }
 }

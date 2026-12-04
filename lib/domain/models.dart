@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 /// 学段
 enum GradeStage {
+  primary('小学'),
   junior('初中'),
   senior('高中');
 
@@ -16,7 +17,8 @@ enum Subject {
   chemistry('化学', Color(0xFFFFB020)),
   biology('生物', Color(0xFF3DDC97)),
   mathematics('数学', Color(0xFF7C6BFF)),
-  technology('科技', Color(0xFFB07CFF));
+  technology('科技', Color(0xFFB07CFF)),
+  science('科学', Color(0xFF00C2A8));
 
   const Subject(this.label, this.color);
 

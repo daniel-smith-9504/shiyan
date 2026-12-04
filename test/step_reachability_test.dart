@@ -1067,4 +1067,105 @@ final Map<String, List<List<Object>>> _scripts = {
     [_p('sun', 100.0)],
     [_p('sun', 200.0)],
   ],
+  // ── 有机化学 / 近代科学史 / 综合科学 / 家庭科学 / 体育运动科学 ──
+  'org-alkane-combustion': [
+    [_p('c', 1.0), _p('h', 4.0)],
+    [],
+    [_p('c', 2.0), _p('h', 6.0)],
+    [],
+  ],
+  'org-esterification': [
+    [_p('acid', 1.0), _p('alcohol', 1.0)],
+    [_a('加热并加浓硫酸'), _t(40)],
+    [_t(40)],
+    [_t(200)],
+  ],
+  'org-fuel-combustion': [
+    [_p('mass', 10.0)],
+    [_p('heat', 30.0)],
+    [_p('rate', 80.0)],
+  ],
+  'pri-light-shadow': [
+    [_p('lightHeight', 3.0)],
+    [_p('lightHeight', 8.0)],
+    [_p('distance', 20.0)],
+  ],
+  'pri-sound': [
+    [_p('freq', 200.0)],
+    [_p('freq', 1000.0)],
+    [_p('distance', 30.0)],
+  ],
+  'pri-buoyancy': [
+    [_p('v', 50.0), _p('m', 30.0)],
+    [_a('放入水中')],
+    [_p('m', 200.0)],
+  ],
+  'pri-simple-circuit': [
+    [_p('v', 6.0)],
+    [_p('r1', 5.0)],
+    [_p('r2', 25.0)],
+  ],
+  'mod-periodic-table': [
+    [_a('推进到下一个节点')],
+    [_a('推进到下一个节点')],
+    [_a('推进到下一个节点')],
+    [_a('推进到下一个节点')],
+  ],
+  'mod-nobel-prize': [
+    [_a('推进到下一个节点')],
+    [_a('推进到下一个节点')],
+    [_a('推进到下一个节点')],
+    [_a('推进到下一个节点')],
+  ],
+  'mod-electromagnetic-induction': [
+    [_a('推进到下一个节点')],
+    [_a('推进到下一个节点')],
+    [_a('推进到下一个节点')],
+    [_a('推进到下一个节点')],
+  ],
+  'gen-energy-conversion': [
+    [_p('input', 100.0), _p('eff', 60.0)],
+    [_p('eff', 90.0)],
+    [],
+  ],
+  'gen-simple-machines': [
+    [_p('load', 120.0), _p('arm', 2.0), _p('loadArm', 1.0)],
+    [_p('arm', 1.0)],
+    [_p('arm', 4.0)],
+  ],
+  'gen-density-layers': [
+    [_p('v', 50.0)],
+    [_p('m', 45.0)],
+    [_p('m', 80.0)],
+  ],
+  'life-fiber-identify': [
+    [_p('material', 0.0)],
+    [_p('material', 3.0)],
+    [_p('material', 4.0)],
+  ],
+  'life-kitchen-chemistry': [
+    [_p('baking', 5.0)],
+    [_p('vinegar', 20.0)],
+    [_p('vinegar', 60.0)],
+  ],
+  'life-heat-balance': [
+    [_p('start', 90.0)],
+    [_p('k', 0.2)],
+    [_p('k', 2.0)],
+  ],
+  'sport-energy': [
+    [_p('mass', 60.0)],
+    [_p('speed', 8.0)],
+    [_p('minutes', 60.0)],
+  ],
+  'sport-jump': [
+    [_p('v', 5.0)],
+    [_p('angle', 45.0)],
+    [_p('v', 8.0)],
+  ],
+  'sport-friction': [
+    [_p('mass', 600.0)],
+    [_p('mu', 0.8)],
+    [_p('mass', 1000.0)],
+  ],
 };

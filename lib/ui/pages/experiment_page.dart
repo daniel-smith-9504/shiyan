@@ -76,6 +76,33 @@ class _ExperimentPageState extends State<ExperimentPage> {
     }
   }
 
+  /// 分享实验：生成一段文字摘要，交由系统分享面板处理
+  Future<void> _share(BuildContext context, Experiment exp) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final text = StringBuffer()
+      ..writeln('【开物实验室 · ${exp.title}】')
+      ..writeln(exp.subtitle)
+      ..writeln('学科：${exp.subject.label} · ${exp.stage.label}')
+      ..writeln('时长：${exp.durationMinutes} 分钟 · ${exp.steps.length} 个步骤')
+      ..writeln('实验目标：')
+      ..writeln(exp.objectives.map((o) => '· $o').join('\n'))
+      ..writeln('所需器材：${exp.instruments.join('、')}');
+    try {
+      final result = await context
+          .read<AppState>()
+          .shareText(text.toString(), filename: '${exp.id}_share.txt');
+      messenger.showSnackBar(SnackBar(
+        content: Text(result),
+        backgroundColor: AppColors.success,
+      ));
+    } catch (e) {
+      messenger.showSnackBar(SnackBar(
+        content: Text('分享失败：$e'),
+        backgroundColor: AppColors.danger,
+      ));
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final exp = Catalog.byId(widget.experimentId);
@@ -96,6 +123,12 @@ class _ExperimentPageState extends State<ExperimentPage> {
       appBar: AppBar(
         title: Text(exp.title),
         actions: [
+          IconButton(
+            tooltip: '分享实验',
+            onPressed: () => _share(context, exp),
+            icon: const Icon(Icons.ios_share_rounded,
+                color: AppColors.textDim, size: 20),
+          ),
           IconButton(
             tooltip: bookmarked ? '取消收藏' : '收藏',
             onPressed: () => context.read<AppState>().toggleBookmark(exp.id),

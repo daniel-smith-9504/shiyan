@@ -24,6 +24,7 @@ import 'package:kaiwu_lab/engine/models/misc.dart';
 import 'package:kaiwu_lab/engine/models/optics.dart';
 import 'package:kaiwu_lab/engine/models/optics_extra.dart';
 import 'package:kaiwu_lab/engine/models/physics_batch3.dart';
+import 'package:kaiwu_lab/engine/models/science_lab.dart';
 import 'package:kaiwu_lab/engine/models/tech_extra.dart';
 import 'package:kaiwu_lab/engine/models/tech_more.dart';
 import 'package:kaiwu_lab/engine/models/thermal.dart';
@@ -650,6 +651,15 @@ void main() {
         BridgeStructureModel(),
         StabilityModel(),
         SolarCellModel(),
+        SoundLabModel(),
+        TimelineModel(const [
+          ('第一个节点', '正文'),
+          ('第二个节点', '正文'),
+        ]),
+        AlkaneCombustionModel(),
+        EsterificationModel(),
+        SportEnergyModel(),
+        MaterialBurnModel(),
       ];
       final recorder = PictureRecorder();
       final canvas = Canvas(recorder);

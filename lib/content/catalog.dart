@@ -18,6 +18,7 @@ import 'catalog_expand2.dart';
 import 'catalog_junior.dart';
 import 'catalog_math.dart';
 import 'catalog_math2.dart';
+import 'catalog_science.dart';
 import 'catalog_senior.dart';
 
 /// 实验目录
@@ -28,6 +29,10 @@ class Catalog {
 
   static List<Experiment> experimentsOf(String moduleId) =>
       _experiments.where((e) => e.moduleId == moduleId).toList();
+
+  /// 多个模块下的实验（用于实验室聚合入口）
+  static List<Experiment> experimentsOfModules(List<String> moduleIds) =>
+      _experiments.where((e) => moduleIds.contains(e.moduleId)).toList();
 
   static Experiment? byId(String id) {
     for (final e in _experiments) {
@@ -104,6 +109,7 @@ final List<Experiment> _experiments = [
   ...mathExperiments2,
   ...chemistryExperiments2,
   ...biologyJuniorExperiments,
+  ...organicAndScienceExperiments,
   // ───────────────────────── 初中物理：运动和力 ─────────────────────────
   ExperimentBuilder(
     id: 'phy-pendulum',

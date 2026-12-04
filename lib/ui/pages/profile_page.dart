@@ -10,6 +10,9 @@ import '../../state/tutor.dart';
 import '../widgets/common.dart';
 import 'diy_page.dart';
 import 'experiment_page.dart';
+import 'guide_page.dart';
+import 'help_page.dart';
+import 'homework_page.dart';
 import 'plan_page.dart';
 import 'practice_page.dart';
 
@@ -356,6 +359,37 @@ class ProfilePage extends StatelessWidget {
             ),
             const SizedBox(height: 24),
             const SectionTitle(
+              title: '我的作业',
+              icon: Icons.assignment_rounded,
+              color: AppColors.info,
+            ),
+            const SizedBox(height: 12),
+            LabCard(
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const HomeworkPage()),
+              ),
+              child: Row(
+                children: [
+                  const Icon(Icons.assignment_outlined,
+                      size: 20, color: AppColors.info),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      state.homeworks.isEmpty
+                          ? '还没有作业，去组建一份自己的作业单'
+                          : '共 ${state.homeworks.length} 份作业，'
+                              '已完成 ${state.homeworks.fold<int>(0, (a, h) => a + h.doneCount)} 道题',
+                      style: const TextStyle(
+                          color: AppColors.textDim, fontSize: 13),
+                    ),
+                  ),
+                  const Icon(Icons.chevron_right_rounded,
+                      size: 18, color: AppColors.textFaint),
+                ],
+              ),
+            ),
+            const SizedBox(height: 24),
+            const SectionTitle(
               title: '错题本',
               icon: Icons.error_outline_rounded,
               color: AppColors.danger,
@@ -459,6 +493,69 @@ class ProfilePage extends StatelessWidget {
             ),
             const SizedBox(height: 24),
             const SectionTitle(
+              title: '分享与帮助',
+              icon: Icons.ios_share_rounded,
+              color: AppColors.chemistry,
+            ),
+            const SizedBox(height: 12),
+            LabCard(
+              child: Material(
+                color: Colors.transparent,
+                child: Column(
+                  children: [
+                    ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      leading: const Icon(Icons.share_rounded,
+                          color: AppColors.chemistry, size: 20),
+                      title: const Text('分享学习小结',
+                          style: TextStyle(color: AppColors.text, fontSize: 14)),
+                      subtitle: Text(
+                        state.shareSupported
+                            ? '生成一段文字摘要，保存或发给你的同学'
+                            : '当前环境不支持分享',
+                        style: const TextStyle(
+                            color: AppColors.textDim, fontSize: 12),
+                      ),
+                      onTap: () => _shareSummary(context),
+                    ),
+                    const Divider(height: 20),
+                    ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      leading: const Icon(Icons.help_outline_rounded,
+                          color: AppColors.info, size: 20),
+                      title: const Text('帮助',
+                          style: TextStyle(color: AppColors.text, fontSize: 14)),
+                      subtitle: const Text(
+                        '常见问题与使用说明',
+                        style:
+                            TextStyle(color: AppColors.textDim, fontSize: 12),
+                      ),
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute(builder: (_) => const HelpPage()),
+                      ),
+                    ),
+                    const Divider(height: 20),
+                    ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      leading: const Icon(Icons.auto_awesome_rounded,
+                          color: AppColors.warning, size: 20),
+                      title: const Text('重新查看引导页',
+                          style: TextStyle(color: AppColors.text, fontSize: 14)),
+                      subtitle: const Text(
+                        '回顾一下四大入口怎么用',
+                        style:
+                            TextStyle(color: AppColors.textDim, fontSize: 12),
+                      ),
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute(builder: (_) => const GuidePage()),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 24),
+            const SectionTitle(
               title: '设置',
               icon: Icons.settings_rounded,
               color: AppColors.textDim,
@@ -503,6 +600,34 @@ class ProfilePage extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  /// 分享学习小结：把本地统计拼成一段文字，交给系统分享面板。
+  Future<void> _shareSummary(BuildContext context) async {
+    final state = context.read<AppState>();
+    final messenger = ScaffoldMessenger.of(context);
+    final minutes = (state.totalSimSeconds / 60).round();
+    final text = StringBuffer()
+      ..writeln('【开物实验室 · 学习小结】')
+      ..writeln('已完成实验：${state.completedCount} 个')
+      ..writeln('进行中实验：${state.startedCount} 个')
+      ..writeln('答题正确率：'
+          '${state.attempts.isEmpty ? '暂无记录' : '${(state.accuracy * 100).round()}%'}')
+      ..writeln('收藏实验：${state.bookmarks.length} 个')
+      ..writeln('实验操作时长：约 $minutes 分钟');
+    try {
+      final result = await state.shareText(text.toString(),
+          filename: 'kaiwu_lab_summary.txt');
+      messenger.showSnackBar(SnackBar(
+        content: Text(result),
+        backgroundColor: AppColors.success,
+      ));
+    } catch (e) {
+      messenger.showSnackBar(SnackBar(
+        content: Text('分享失败：$e'),
+        backgroundColor: AppColors.danger,
+      ));
+    }
   }
 
   Future<void> _export(BuildContext context) async {

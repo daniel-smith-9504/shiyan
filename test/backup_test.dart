@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kaiwu_lab/core/backup.dart';
 import 'package:kaiwu_lab/domain/diy.dart';
+import 'package:kaiwu_lab/domain/homework.dart';
 import 'package:kaiwu_lab/domain/models.dart';
 import 'package:kaiwu_lab/domain/plan.dart';
 
@@ -62,6 +63,17 @@ Backup _sample() => Backup(
           days: 7,
         ),
       ],
+      homeworks: [
+        Homework(
+          id: 'hw-1',
+          title: '力学错题订正',
+          createdAt: DateTime.fromMillisecondsSinceEpoch(1700000005500),
+          subject: Subject.physics,
+          questionIds: const ['q-1', 'q-2'],
+          doneQuestionIds: const {'q-1'},
+          correctQuestionIds: const {'q-1'},
+        ),
+      ],
       soundEnabled: false,
       exportedAt: DateTime.fromMillisecondsSinceEpoch(1700000006000),
     );
@@ -99,6 +111,12 @@ void main() {
 
       expect(restored.plans.length, 1);
       expect(restored.plans.first.tasks.length, 1);
+
+      expect(restored.homeworks.length, 1);
+      expect(restored.homeworks.first.questionIds, ['q-1', 'q-2']);
+      expect(restored.homeworks.first.doneQuestionIds, {'q-1'});
+      expect(restored.homeworks.first.correctQuestionIds, {'q-1'});
+      expect(restored.homeworks.first.subject, Subject.physics);
 
       expect(restored.soundEnabled, isFalse);
     });

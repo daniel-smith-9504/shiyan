@@ -158,6 +158,54 @@ class ContentModules {
       stage: GradeStage.junior,
       description: '杠杆、斜面、稳定结构',
     ),
+    // 有机化学
+    ModuleNode(
+      id: 'chem-organic',
+      title: '有机化学',
+      subject: Subject.chemistry,
+      stage: GradeStage.senior,
+      description: '烷烃结构、燃烧与检验、酯化反应',
+    ),
+    // 科学 · 小学
+    ModuleNode(
+      id: 'sci-primary',
+      title: '小学科学',
+      subject: Subject.science,
+      stage: GradeStage.primary,
+      description: '光影、声音、浮沉、电路启蒙',
+    ),
+    // 科学 · 近代科学史
+    ModuleNode(
+      id: 'sci-modern',
+      title: '近代科学史',
+      subject: Subject.science,
+      stage: GradeStage.senior,
+      description: '元素周期表、电磁学、诺贝尔与青霉素',
+    ),
+    // 科学 · 综合科学
+    ModuleNode(
+      id: 'sci-general',
+      title: '综合科学',
+      subject: Subject.science,
+      stage: GradeStage.junior,
+      description: '能量转化、简单机器、生活中的科学',
+    ),
+    // 科学 · 家庭与生活
+    ModuleNode(
+      id: 'sci-life',
+      title: '家庭与生活科学',
+      subject: Subject.science,
+      stage: GradeStage.junior,
+      description: '厨房里的化学、衣料与材料、健康生活',
+    ),
+    // 科学 · 体育运动
+    ModuleNode(
+      id: 'sci-sport',
+      title: '体育运动科学',
+      subject: Subject.science,
+      stage: GradeStage.junior,
+      description: '运动中的力学、生理与能量消耗',
+    ),
   ];
 
   static ModuleNode? byId(String id) {

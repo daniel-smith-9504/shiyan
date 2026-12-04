@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import '../domain/diy.dart';
+import '../domain/homework.dart';
 import '../domain/models.dart';
 import '../domain/plan.dart';
 import '../domain/textbook.dart';
@@ -23,6 +24,7 @@ class Backup {
     required this.plans,
     required this.soundEnabled,
     required this.exportedAt,
+    this.homeworks = const [],
     this.textbook = Textbook.renjiao,
   });
 
@@ -36,6 +38,7 @@ class Backup {
   final List<ExamPaper> papers;
   final List<DiyExperiment> diyExperiments;
   final List<StudyPlan> plans;
+  final List<Homework> homeworks;
   final bool soundEnabled;
   final DateTime exportedAt;
   final Textbook textbook;
@@ -54,6 +57,7 @@ class Backup {
         'papers': papers.map((e) => e.toJson()).toList(),
         'diyExperiments': diyExperiments.map((e) => e.toJson()).toList(),
         'plans': plans.map((e) => e.toJson()).toList(),
+        'homeworks': homeworks.map((e) => e.toJson()).toList(),
         'soundEnabled': soundEnabled,
         'textbook': textbook.name,
       },
@@ -90,6 +94,8 @@ class Backup {
           data['diyExperiments'], (m) => DiyExperiment.fromJson(m)),
       plans:
           _decodeList<StudyPlan>(data['plans'], (m) => StudyPlan.fromJson(m)),
+      homeworks:
+          _decodeList<Homework>(data['homeworks'], (m) => Homework.fromJson(m)),
       soundEnabled: data['soundEnabled'] as bool? ?? true,
       textbook: Textbook.values.firstWhere(
         (t) => t.name == data['textbook'],

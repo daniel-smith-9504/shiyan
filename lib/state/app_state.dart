@@ -3,8 +3,10 @@ import 'package:material_ui/material_ui.dart';
 import '../content/catalog.dart';
 import '../core/backup.dart';
 import '../core/file_io.dart';
+import '../core/share.dart';
 import '../core/storage.dart';
 import '../domain/diy.dart';
+import '../domain/homework.dart';
 import '../domain/models.dart';
 import '../domain/plan.dart';
 import '../domain/textbook.dart';
@@ -21,8 +23,10 @@ class AppState extends ChangeNotifier {
   List<ExamPaper> papers = [];
   List<DiyExperiment> diyExperiments = [];
   List<StudyPlan> plans = [];
+  List<Homework> homeworks = [];
   bool soundEnabled = true;
   Textbook textbook = Textbook.renjiao;
+  bool guideSeen = false;
   bool ready = false;
 
   /// 全部权益默认解锁且免费
@@ -67,8 +71,10 @@ class AppState extends ChangeNotifier {
     papers = await Storage.loadPapers();
     diyExperiments = await Storage.loadDiyExperiments();
     plans = await Storage.loadStudyPlans();
+    homeworks = await Storage.loadHomeworks();
     soundEnabled = await Storage.loadSound();
     textbook = await Storage.loadTextbook();
+    guideSeen = await Storage.loadGuideSeen();
     ready = true;
     notifyListeners();
   }
@@ -207,7 +213,41 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// ───────────────────────── DIY 实验室 ─────────────────────────
+  // ───────────────────────── 我的作业 ─────────────────────────
+  Future<void> addHomework(Homework homework) async {
+    homeworks.insert(0, homework);
+    await Storage.saveHomeworks(homeworks);
+    notifyListeners();
+  }
+
+  Future<void> removeHomework(String id) async {
+    homeworks.removeWhere((h) => h.id == id);
+    await Storage.saveHomeworks(homeworks);
+    notifyListeners();
+  }
+
+  /// 记录一道作业题的作答结果
+  Future<void> submitHomeworkAnswer(
+    String homeworkId,
+    String questionId, {
+    required bool correct,
+  }) async {
+    final i = homeworks.indexWhere((h) => h.id == homeworkId);
+    if (i < 0) return;
+    final h = homeworks[i];
+    if (h.doneQuestionIds.contains(questionId)) return;
+    final done = {...h.doneQuestionIds, questionId};
+    final right = {...h.correctQuestionIds};
+    if (correct) right.add(questionId);
+    homeworks[i] = h.copyWith(
+      doneQuestionIds: done,
+      correctQuestionIds: right,
+    );
+    await Storage.saveHomeworks(homeworks);
+    notifyListeners();
+  }
+
+  // ───────────────────────── DIY 实验室 ─────────────────────────
   Future<void> addDiy(DiyExperiment e) async {
     diyExperiments.insert(0, e);
     await Storage.saveDiyExperiments(diyExperiments);
@@ -225,6 +265,15 @@ class AppState extends ChangeNotifier {
   /// 当前平台是否支持导出/导入文件。
   bool get backupSupported => FileIo.isSupported;
 
+  /// 当前平台是否支持分享。
+  bool get shareSupported => Share.isSupported;
+
+  /// 分享一段纯文本（分享实验摘要、学习小结等）。
+  ///
+  /// 返回便于展示给用户的位置描述，失败时抛出异常。
+  Future<String> shareText(String text, {String? filename}) =>
+      Share.shareText(text, filename: filename);
+
   /// 把全部学习数据打包成一份备份文件并交给系统保存。
   ///
   /// 返回落盘位置（原生端为文件路径，Web 端为文件名），失败时抛出异常。
@@ -237,6 +286,7 @@ class AppState extends ChangeNotifier {
       papers: papers,
       diyExperiments: diyExperiments,
       plans: plans,
+      homeworks: homeworks,
       soundEnabled: soundEnabled,
       textbook: textbook,
       exportedAt: DateTime.now(),
@@ -267,6 +317,7 @@ class AppState extends ChangeNotifier {
     papers = backup.papers;
     diyExperiments = backup.diyExperiments;
     plans = backup.plans;
+    homeworks = backup.homeworks;
     soundEnabled = backup.soundEnabled;
     textbook = backup.textbook;
 
@@ -277,6 +328,7 @@ class AppState extends ChangeNotifier {
     await Storage.savePapers(papers);
     await Storage.saveDiyExperiments(diyExperiments);
     await Storage.saveStudyPlans(plans);
+    await Storage.saveHomeworks(homeworks);
     await Storage.saveSound(soundEnabled);
     await Storage.saveTextbook(textbook);
     notifyListeners();
@@ -305,9 +357,18 @@ class AppState extends ChangeNotifier {
     papers = [];
     diyExperiments = [];
     plans = [];
+    homeworks = [];
     entitlements = defaultEntitlements;
     textbook = Textbook.renjiao;
+    guideSeen = false;
     ready = true;
+    notifyListeners();
+  }
+
+  /// 标记首次引导页已看过
+  Future<void> markGuideSeen() async {
+    guideSeen = true;
+    await Storage.saveGuideSeen(true);
     notifyListeners();
   }
 

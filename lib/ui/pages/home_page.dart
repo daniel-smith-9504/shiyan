@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../content/catalog.dart';
+import '../../content/labs.dart';
 import '../../content/modules.dart';
 import '../../core/theme.dart';
 import '../../domain/models.dart';
@@ -14,6 +15,7 @@ import 'diy_page.dart';
 import 'exam_page.dart';
 import 'experiment_page.dart';
 import 'explore_page.dart';
+import 'labs_page.dart';
 import 'plan_page.dart';
 import 'textbook_page.dart';
 
@@ -305,6 +307,29 @@ class _HomePageState extends State<HomePage> {
               SliverToBoxAdapter(
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(20, 22, 20, 10),
+                  child: SectionTitle(
+                    title: '实验室',
+                    icon: Icons.science_rounded,
+                    color: AppColors.chemistry,
+                    subtitle: '按 15 个实验室组织，和课本章节对得上',
+                    trailing: TextButton(
+                      onPressed: () => Navigator.of(context).push(
+                        MaterialPageRoute(builder: (_) => const LabsPage()),
+                      ),
+                      child: const Text('全部实验室'),
+                    ),
+                  ),
+                ),
+              ),
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 10),
+                  child: _LabsStrip(),
+                ),
+              ),
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 12, 20, 10),
                   child: const SectionTitle(
                     title: '知识模块',
                     icon: Icons.folder_open_rounded,
@@ -394,6 +419,100 @@ class _ShortcutCard extends StatelessWidget {
         ],
       ),
     );
+  }
+}
+
+/// 首页上的实验室横滑条
+class _LabsStrip extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: 96,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        itemCount: ContentLabs.all.length,
+        separatorBuilder: (_, _) => const SizedBox(width: 10),
+        itemBuilder: (_, i) {
+          final lab = ContentLabs.all[i];
+          final color = lab.subject.color;
+          return InkWell(
+            borderRadius: BorderRadius.circular(AppRadius.md),
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => const LabsPage()),
+            ),
+            child: Container(
+              width: 118,
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: AppColors.bgCard,
+                borderRadius: BorderRadius.circular(AppRadius.md),
+                border: Border.all(color: AppColors.divider),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(_labIcon(lab.icon), color: color, size: 20),
+                  const SizedBox(height: 10),
+                  Text(
+                    lab.title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: AppColors.text,
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    '${Catalog.experimentsOfModules(lab.moduleIds).length} 个实验',
+                    style: const TextStyle(
+                        color: AppColors.textFaint, fontSize: 11),
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+IconData _labIcon(String name) {
+  switch (name) {
+    case 'push':
+      return Icons.fitness_center_rounded;
+    case 'bolt':
+      return Icons.bolt_rounded;
+    case 'chemistry':
+      return Icons.science_rounded;
+    case 'light':
+      return Icons.wb_sunny_rounded;
+    case 'thermal':
+      return Icons.thermostat_rounded;
+    case 'flask':
+      return Icons.biotech_rounded;
+    case 'organic':
+      return Icons.category_rounded;
+    case 'history':
+      return Icons.history_edu_rounded;
+    case 'math':
+      return Icons.functions_rounded;
+    case 'science':
+      return Icons.explore_rounded;
+    case 'biology':
+      return Icons.biotech_rounded;
+    case 'home':
+      return Icons.home_rounded;
+    case 'run':
+      return Icons.directions_run_rounded;
+    case 'function':
+      return Icons.calculate_rounded;
+    case 'chip':
+      return Icons.memory_rounded;
+    default:
+      return Icons.science_rounded;
   }
 }
 

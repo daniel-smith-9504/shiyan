@@ -1,7 +1,7 @@
 # 开物实验室 · 交接文档
 
 > 本文档写给**接手的下一个 agent**。请先完整读完再动手。
-> 最后更新：2026-12-03 · 对应 git commit `1a19c7f`（已推送到 GitHub `main`）
+> 最后更新：2026-12-04
 
 ---
 
@@ -11,26 +11,61 @@
 | --- | --- |
 | 项目 | 开物实验室 —— 完全免费的中学虚拟实验室（Flutter） |
 | 仓库 | `https://github.com/daniel-smith-9504/shiyan`（公开仓库，branch `main`） |
-| 本地路径 | `/workspace/kaiwu_lab` |
-| 内容规模 | **183 个实验 / 631 个操作步骤 / 568 道题 / 21 个知识模块 / 5 个学科** |
-| 学科分布 | 物理 73、化学 37、生物 35、数学 20、科技 18 |
-| 测试状态 | `flutter test` → **661 项全部通过** ✅ |
-| 推送状态 | 已与远端完全同步，`git status` 干净 ✅ |
+| 本地路径 | `/workspace` |
+| 内容规模 | **202 个实验 / 693 个操作步骤 / 610 道题 / 27 个知识模块 / 15 个实验室 / 6 个学科** |
+| 学科分布 | 物理 73、化学 40、生物 35、数学 20、科技 18、科学 16 |
+| 学段分布 | 初中 105、高中 93、小学 4 |
+| 测试状态 | `flutter test` → **742 项全部通过** ✅ · `flutter analyze` 零问题 ✅ |
 | 核心约束 | **所有功能永久免费，无付费点、无账号、无服务器**，数据全部存本地 |
 
 ---
 
 ## 0.5 本轮更新（2026-12-04）
 
-本轮已完成：
+### 对照表必做项全部完成
+
+`reference/feature-parity.md` §8 的 8 项必做已全部落地：
 
 1. **学习记录导出 / 导入**：`lib/core/file_io.dart` 三件套（native / web / stub）+ `backup.dart` + 「我的」页入口，支持 JSON 备份往返。
-2. **教材体系**：`lib/domain/textbook.dart` + `lib/content/textbooks.dart`，覆盖人教版、沪科版、苏教版、北师大版，共 4 版 + 通用；新增「教材同步」页（首页入口），「我的」页可切换教材版本，选择结果本地持久化。
-3. **课本内容补齐**：新增 30 个实验（数学 16、化学 7、生物 7），实验总数 153 → **183**，题目 474 → **568**。
+2. **教材体系**：`lib/domain/textbook.dart` + `lib/content/textbooks.dart`，覆盖人教版、沪科版、苏教版、北师大版，共 4 版 + 通用；新增「教材同步」页（首页入口），「我的」页可切换教材版本。
+3. **课本内容补齐**：新增 30 个实验（数学 16、化学 7、生物 7）。
 4. **自由操作台**：DIY 升级为可自由探索的沙盒——装置实时可视化画布（`lib/ui/widgets/diy_canvas.dart`）、每件器材参数可拖动调节、参数随装置一起保存。
 5. **原版功能对照表**：`reference/feature-parity.md`，逐项列出原版实验室矩阵、付费点与云端依赖的处理方式；原版 APK 归档为 `reference/nb-lab-3.3.0-v1p.apk`。
+6. **小学学段 + 科学学科**：`GradeStage.primary` 与 `Subject.science` 入枚举；新增 `lib/content/catalog_science.dart`（19 个实验）与 `lib/engine/models/science_lab.dart`（6 个新仿真模型：声音实验室、科学史时间线、烷烃燃烧、酯化反应、运动能量、纤维燃烧鉴别）。实验 183 → **202**，题目 568 → **610**，模块 21 → **27**。
+7. **15 个实验室重组**：`lib/content/labs.dart` 定义 `ContentLabs.all`；新增 `lib/ui/pages/labs_page.dart`，首页加横滑条。补齐原版缺失的**有机 / 近代 / 科学 / 家庭 / 体育运动** 5 个实验室。
+8. **我的作业**：`lib/domain/homework.dart` + `lib/ui/pages/homework_page.dart`。支持从错题本 / 按学科随机抽题 / 手动选题组建作业单，逐题作答、记录正确率，进度写入备份。
+9. **本地分享**：`lib/core/share.dart` 三件套（native 走系统分享面板、web 走浏览器下载、stub 兜底）；实验页可分享实验摘要，「我的」页可分享学习小结。
+10. **帮助 / 首次引导**：`lib/ui/pages/help_page.dart`（FAQ + 关于）与 `lib/ui/pages/guide_page.dart`（四步引导，看完写入 `guideSeen` 标记，不再自动出现）。
+
+### 顺带修掉的两个隐患
+
+- `StepBuilder` 连续调用 `.when()` 会**互相覆盖**（后一条顶掉前一条），新增了 `.whenAll([...])` 做「与」条件；新内容统一用它。
+- `LabCard` 用 `Container` 包裹导致内部 `ListTile` 的墨水效果被遮挡（Flutter 断言），改为 `Material` + `shape` 实现。
 
 > 注意：原版 Dart 逻辑受 VMProtect 保护、实验内容服务端下发，因此对照表对齐的是信息架构与功能形态，不是逐条内容复制。
+
+### 环境提醒
+
+沙箱重置会清掉 `/opt/flutter`、`/opt/android-sdk`、`~/.gradle`。恢复步骤：
+
+```bash
+# Flutter
+curl -sSL -o /tmp/f.tar.xz https://storage.flutter-io.cn/flutter_infra_release/releases/stable/linux/flutter_linux_3.50.1-stable.tar.xz
+tar xf /tmp/f.tar.xz -C /opt
+export PATH="/opt/flutter/bin:$PATH"
+export PUB_HOSTED_URL=https://pub.flutter-io.cn FLUTTER_STORAGE_BASE_URL=https://storage.flutter-io.cn
+flutter pub get
+
+# Android（APK 构建需要）
+# cmdline-tools → sdkmanager 装 platform-tools / platforms;android-36 / build-tools;36.0.0 / ndk;28.2.13676358
+# Java 不读 http_proxy 环境变量，必须写 ~/.gradle/gradle.properties：
+#   systemProp.http.proxyHost=127.0.0.1
+#   systemProp.http.proxyPort=18080
+#   systemProp.https.proxyHost=127.0.0.1
+#   systemProp.https.proxyPort=18080
+```
+
+沙箱只有 2 核，Gradle 并行会把机器拖死（曾导致 shell 完全无响应），构建时把 `org.gradle.workers.max` 与 `org.gradle.parallel` 都设成 1。
 
 ---
 
@@ -79,9 +114,9 @@ lib/
   - 有效数字处理 `f` / `sci` / `sigFigs` / `roundSig`
   - 线性拟合 `linearFit`、多元拟合 `multiFit`
   - `norm` / `clamp` / `rand`
-- **26 个仿真模型文件**，覆盖 5 个学科：
-  `mechanics` / `mechanics_extra` / `mechanics_more` / `newton_lab` / `physics_batch3` / `batch4_physics` / `optics` / `optics_extra` / `electricity` / `electricity_extra` / `electricity_more` / `thermal` / `chemistry_sim` / `chemistry_extra` / `chemistry_more` / `chemistry_batch3` / `batch4_chem_bio` / `bio_sim` / `bio_extra` / `bio_more` / `bio_tech_batch3` / `tech_extra` / `tech_more` / `misc` / `math_sim`
-- **通用模型抽象**（这是把 19 个原始模型扩展成 153 个实验的杠杆）：
+- **27 个仿真模型文件**，覆盖 6 个学科：
+  `mechanics` / `mechanics_extra` / `mechanics_more` / `newton_lab` / `physics_batch3` / `batch4_physics` / `optics` / `optics_extra` / `electricity` / `electricity_extra` / `electricity_more` / `thermal` / `chemistry_sim` / `chemistry_extra` / `chemistry_more` / `chemistry_batch3` / `batch4_chem_bio` / `bio_sim` / `bio_extra` / `bio_more` / `bio_tech_batch3` / `tech_extra` / `tech_more` / `misc` / `math_sim` / `science_lab`
+- **通用模型抽象**（这是把 19 个原始模型扩展成 202 个实验的杠杆）：
   - `ParamCalcModel`：参数 → 公式 → 结果，支持 sweep 出曲线
   - `ReadingModel`：多次测量 → 平均值 / 偏差
   - `QualitativeModel`：定性现象卡片序列
@@ -90,11 +125,14 @@ lib/
 
 | 模块 | 页面 | 状态 |
 | --- | --- | --- |
-| 虚拟实验 | `experiment_page.dart` | ✅ 153 个实验全部有装置 + 分步引导 + 读数 |
+| 虚拟实验 | `experiment_page.dart` | ✅ 202 个实验全部有装置 + 分步引导 + 读数 |
 | DIY 实验室 | `diy_page.dart` | ✅ 器材库拼装，推导读数与公式，可保存自定义实验 |
-| 题库与考试 | `bank_page.dart` / `exam_page.dart` | ✅ 474 道题，支持组卷考试 |
+| 题库与考试 | `bank_page.dart` / `exam_page.dart` | ✅ 610 道题，支持组卷考试 |
 | 学习计划 | `plan_page.dart` | ✅ 按模块排期 |
-| 其他 | `home_page` / `explore_page` / `practice_page` / `profile_page` | ✅ |
+| 我的作业 | `homework_page.dart` | ✅ 本地组建 + 逐题作答 + 正确率统计 |
+| 实验室入口 | `labs_page.dart` | ✅ 15 个实验室，首页横滑直达 |
+| 教材同步 | `textbook_page.dart` | ✅ 4 版教材 + 通用，按课本章节找实验 |
+| 其他 | `home_page` / `explore_page` / `practice_page` / `profile_page` / `help_page` / `guide_page` | ✅ |
 
 #### 2.4 会员系统（按要求改造）
 
@@ -105,14 +143,14 @@ lib/
 
 #### 2.5 质量保障
 
-`flutter test` → **554 项全部通过**，覆盖：
+`flutter test` → **742 项全部通过**，`flutter analyze lib test` → **零问题**，覆盖：
 - 实验目录完整性、题目合法性
 - 每个仿真模型的物理/化学正确性（回归测试）
 - 数值工具与序列化往返
 - **每个实验步骤的可达性**（保证学生真能把每一步做完）
 - **内置字体对界面全部字符的覆盖检查**（防止空白字形）
 - DIY 拼装计算（电路/力学/浮力/胡克定律等）
-- 学习计划
+- 学习计划、我的作业、实验室入口与页面渲染
 
 ---
 
@@ -122,34 +160,27 @@ lib/
 
 #### P0 —— 必须在发布前解决
 
-1. **`flutter analyze` 未经完整验证**
-   上一次完整 analyze 是在旧版本（122 实验）上跑的。当前 153 实验版本（含 `math_sim.dart` / `newton_lab.dart` / `diy.dart` / `plan.dart` 这 4 个后加文件）**没有跑过 analyze**。
-   → 下一步第一件事就是 `flutter analyze lib`，把 issue 清到 0。
+1. **`flutter build apk --release` 未跑通**
+   Web 构建已验证通过（`flutter build web --release` → `build/web`）。
+   APK 构建卡在 Gradle 依赖下载与沙箱资源上（2 核机器会被拖死），需要在一台正常机器上补跑一次。
 
-2. **`flutter build web` / `flutter build apk` 未经验证**
-   `android/` 目录在仓库里，但没跑过完整 release 构建。
-
-3. **AI 导师目前只是本地规则引擎**
+2. **AI 导师目前只是本地规则引擎**
    `lib/state/tutor.dart` 现在是纯本地规则（`nextStepHint` / `hintFor` / `reviewAdvice` / `encourage`），**没有任何大模型调用**。
-   → 需要决定是否接一个可选的 OpenAI 兼容接口（可配置 base_url + api_key，默认关闭、不影响离线使用）。**这是需要询问用户意见的点，见第 4 节。**
+   → 按用户要求「不接大模型」，此项维持纯本地，见第 4 节 Q1 已给出的结论。
 
 #### P1 —— 内容与体验补齐
 
-4. **数学学科只有 4 个实验**
-   物理 73、化学 30、生物 28，数学只有 4，明显偏少。→ 至少补到 15~20 个。
+3. **科学学科只有 16 个实验**
+   刚补齐 5 个方向（小学启蒙 / 近代科学史 / 综合科学 / 家庭生活 / 体育运动），相比物理 73 仍偏少，可继续扩。
 
-5. **学习记录导出/导入**
-   `Entitlement` 里写了「学习记录导出」，但 `lib/core/storage.dart` **只有 `shared_preferences` 读写，没有文件导出/导入实现**。
-   → 需要加 `file_io` 三件套（`file_io.dart` + `file_io_native.dart` + `file_io_stub.dart`），导出为 JSON 文件、支持导入恢复。**这也对应用户原始需求里明确提过的「支持导出/导入」。**
-
-6. **科技学科定位模糊**
+4. **科技学科定位模糊**
    18 个实验（超声波、桁架、齿轮、光控、PWM、逻辑门……）偏"信息科技/通用技术"，和原版 APK 的覆盖范围是否一致需要复核。
 
 #### P2 —— 打磨
 
-7. 视觉回归：工程里有 `tool/render_canvases.dart` 可以把每个画布导出 PNG，需要人工核对读数框是否还有重叠。
-8. 首次启动引导页 / 空状态插图。
-9. 应用图标与启动图（`android/` 里的默认图标还没换）。
+5. 视觉回归：工程里有 `tool/render_canvases.dart` 可以把每个画布导出 PNG，需要人工核对读数框是否还有重叠。
+6. 空状态插图。
+7. 应用图标与启动图（`android/` 里的默认图标还没换）。
 
 ---
 
@@ -158,38 +189,33 @@ lib/
 ### 立刻做（第 1 步）
 
 ```bash
-cd /workspace/kaiwu_lab
+cd /workspace
 export PATH="/opt/flutter/bin:$PATH"
 export PUB_HOSTED_URL=https://pub.flutter-io.cn
 export FLUTTER_STORAGE_BASE_URL=https://storage.flutter-io.cn
 
 flutter pub get
-flutter analyze lib          # ← 先看有多少 issue
-flutter test                # ← 确认 554 项仍然全绿
+flutter analyze lib test    # ← 应为零问题
+flutter test               # ← 确认 742 项仍然全绿
 ```
 
-> **⚠️ 沙箱会被重置。** 本会话已发生 2 次重置，`/opt/flutter` SDK 和 `~/.pub-cache` 都会消失，但 `/workspace/kaiwu_lab` 保留。SDK 恢复方法：
-> ```bash
-> curl -sSL -o /tmp/flutter.tar.xz https://storage.flutter-io.cn/flutter_infra_release/releases/stable/linux/flutter_linux_3.50.1-stable.tar.xz
-> tar xf /tmp/flutter.tar.xz -C /opt
-> ```
+> **⚠️ 沙箱会被重置。** 本会话已发生多次重置，`/opt/flutter` SDK、`/opt/android-sdk`、`~/.pub-cache` 都会消失，但 `/workspace` 保留。SDK 恢复方法见第 0.5 节「环境提醒」。
 > 注意：必须用 `pub.flutter-io.cn` / `storage.flutter-io.cn` 镜像，否则会超时。
 
 ### 然后按优先级推进
 
-1. **修完 analyze 的所有 issue**（照代码改，不要用脚本批量改 Dart —— 早期用脚本改坏过 5 个引擎文件）
-2. **实现学习记录导出/导入**（P1-5，用户明确要求过）
-3. **扩充数学学科**（P1-4，目标 15~20 个实验）
-4. **接大模型导师**（P0-3，**先问用户意见**）
-5. **`flutter build web --release` + `flutter build apk --release`** 全量验证
-6. **视觉回归核对**（`flutter test tool/render_canvases.dart` 后看 PNG）
+1. **补跑 `flutter build apk --release`**（Web 已验证通过）
+2. **扩充科学学科**（目前 16 个，可继续补到 30+）
+3. **视觉回归核对**（`flutter test tool/render_canvases.dart` 后看 PNG）
+4. **换应用图标与启动图**
+5. **复核科技学科定位**
 
 ### Git 节奏（用户明确要求「以后干多少，存多少」）
 
 **每完成一块功能，立刻 commit + push。** 凭据已配好：
 
 ```bash
-cd /workspace/kaiwu_lab
+cd /workspace
 git add -A && git commit -m "feat(xxx): 中文描述"
 git push origin main
 ```
@@ -212,14 +238,10 @@ git push origin main
 
 ### Q1 —— AI 导师要不要接大模型？接哪家？
 
-现状是纯本地规则引擎（能给出"下一步做什么""这个知识点没掌握牢"这类固定话术，但不是真正的对话式 AI）。
-
-选项：
+**已定：按用户要求不接大模型，保持纯本地规则引擎。** 若后续用户改主意，选项仍是：
 - **A. 保持纯本地规则** —— 完全离线，零配置，零成本，但只能是模板化建议
 - **B. 接入 OpenAI 兼容接口** —— 用户自己填 base_url + api_key（可填任何兼容 OpenAI 协议的服务，含国内各家），默认关闭，不填也能正常用全部功能
 - **C. 内置离线小模型** —— 打包进 APK，体积会大几百 MB，效果一般
-
-**建议问用户：是否需要真正的对话式 AI 导师？如果要，是接 OpenAI 兼容接口让用户自己配，还是你有指定的模型服务？**
 
 ### Q2 —— 是否需要账号 / 云同步？
 
@@ -229,13 +251,13 @@ git push origin main
 
 ### Q3 —— 内容广度还要不要继续扩？
 
-现在 153 个实验，物理已经 73 个（占一半）。数学只有 4 个。
+现在 202 个实验，物理 73 个仍占最大头，科学刚补到 16 个。
 
 **问用户：接下来优先扩哪个方向？**
-- 补数学到 20 个（补短板）
+- 继续补科学学科（家庭 / 体育运动 / 近代科学史还有空间）
+- 补小学学段（目前只有 4 个小学科学实验）
 - 继续加物理的深度实验（拓展已有强项）
 - 加更多"科技/通用技术"实验
-- 或者当前 153 个已经够了，转去做导出/导入、AI 导师等体验功能
 
 ### Q4 —— 是否需要打包发布？
 
@@ -246,7 +268,7 @@ git push origin main
 
 逆向分析结论里提到原版有"NB 原厂 VIP/SVIP"分级体系。当前是"全免费单一档位"。
 
-**问用户：原版除了实验/题目，是否还有别的付费点（比如特殊装置、导出报告、组卷）需要一比一保留功能形态（只是免费）？**
+对照表 `reference/feature-parity.md` §8 的 8 项必做已全部完成，剩余差异主要在内容颗粒度（原版实验内容是服务端下发的，无法逐条复制）。
 
 ---
 
@@ -304,16 +326,16 @@ state/ + ui/ (依赖以上全部)
 ## 6. 常用命令速查
 
 ```bash
-cd /workspace/kaiwu_lab
+cd /workspace
 export PATH="/opt/flutter/bin:$PATH"
 export PUB_HOSTED_URL=https://pub.flutter-io.cn
 export FLUTTER_STORAGE_BASE_URL=https://storage.flutter-io.cn
 
-flutter analyze lib                              # 静态检查
-flutter test                                     # 554 项测试
+flutter analyze lib test                         # 静态检查（应为 0 issue）
+flutter test                                     # 742 项测试
 flutter test test/diy_test.dart                  # 单文件测试
 flutter run -d chrome                            # Web 运行
-flutter build web --release                      # Web 构建
+flutter build web --release                      # Web 构建（已验证通过）
 flutter build apk --release                      # APK 构建
 flutter test tool/render_canvases.dart           # 导出画布 PNG 到 build/canvases/
 
@@ -334,6 +356,6 @@ GitHub **公开仓库也不支持匿名写入**，必须有 token。本会话尝
 
 ## 8. 一句话总结
 
-> 工程主体已经完成：**153 个实验全部可交互、有分步引导、有配套题；会员系统恒为免费；554 项测试全绿；代码已推送到 GitHub**。
-> 剩下的主要是：**跑 analyze 清零 → 补学习记录导出/导入 → 扩数学 → 决定要不要接大模型导师 → 出安装包**。
-> 其中"要不要接大模型"和"要不要加账号云同步"需要先问用户。
+> 工程主体已经完成：**202 个实验全部可交互、有分步引导、有配套题；15 个实验室入口对齐原版；我的作业 / 本地分享 / 帮助 / 首次引导全部落地；会员系统恒为免费；742 项测试全绿；analyze 零问题；代码已推送到 GitHub**。
+> 剩下的主要是：**跑一次 APK 构建 → 继续扩科学与小学内容 → 换应用图标 → 视觉回归核对**。
+> "要不要加账号云同步"仍需要先问用户；"要不要接大模型"已按用户要求定为不接。

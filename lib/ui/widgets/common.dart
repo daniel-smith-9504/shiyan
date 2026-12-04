@@ -24,23 +24,22 @@ class LabCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final content = Container(
-      padding: padding,
-      decoration: BoxDecoration(
-        color: color ?? AppColors.bgCard,
-        borderRadius: BorderRadius.circular(radius),
-        border: Border.all(color: borderColor ?? AppColors.divider),
-      ),
-      child: child,
+    final shape = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(radius),
+      side: BorderSide(color: borderColor ?? AppColors.divider),
     );
-    if (onTap == null) return content;
+    final body = Padding(padding: padding, child: child);
     return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(radius),
-        child: content,
-      ),
+      color: color ?? AppColors.bgCard,
+      shape: shape,
+      clipBehavior: Clip.antiAlias,
+      child: onTap == null
+          ? body
+          : InkWell(
+              onTap: onTap,
+              borderRadius: BorderRadius.circular(radius),
+              child: body,
+            ),
     );
   }
 }
