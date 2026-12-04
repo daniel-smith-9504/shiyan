@@ -441,7 +441,7 @@ class ElectrolysisModel extends SimModel {
   @override
   SimSnapshot get snapshot {
     return SimSnapshot(
-      numbers: {'h2': _h2, 'o2': _o2, 'ratio': _h2 / (_o2 == 0 ? 1 : _o2)},
+      numbers: {'v': _v, 'h2': _h2, 'o2': _o2, 'ratio': _h2 / (_o2 == 0 ? 1 : _o2)},
       texts: {
         'formula': '2H₂O →(通电) 2H₂↑ + O₂↑',
         'conclusion': '生成氢气与氧气的体积比约为 2 : 1',

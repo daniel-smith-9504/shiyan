@@ -277,10 +277,13 @@ final List<TextbookChapter> _renjiaoJuniorChemistry = [
     'chem-air',
     'chem-air-component',
   ], section: '空气 / 氧气 / 制取氧气'),
-  _c(Textbook.renjiao, _chem, _jr, '九年级上册', '第三单元 物质构成的奥秘', const [],
-      section: '分子和原子 / 原子的结构 / 元素'),
-  _c(Textbook.renjiao, _chem, _jr, '九年级上册', '第四单元 自然界的水', const [],
-      section: '水的净化 / 水的组成 / 化学式与化合价'),
+  _c(Textbook.renjiao, _chem, _jr, '九年级上册', '第三单元 物质构成的奥秘', const [
+    'chem-atom',
+  ], section: '分子和原子 / 原子的结构 / 元素'),
+  _c(Textbook.renjiao, _chem, _jr, '九年级上册', '第四单元 自然界的水', const [
+    'chem-water',
+    'chem-formula',
+  ], section: '水的净化 / 水的组成 / 化学式与化合价'),
   _c(Textbook.renjiao, _chem, _jr, '九年级上册', '第五单元 化学方程式', const [
     'chem-mass-conservation',
     'chem-mass-conservation-detail',
@@ -305,10 +308,12 @@ final List<TextbookChapter> _renjiaoJuniorChemistry = [
     'chem-neutralization',
     'chem-indicator',
   ], section: '常见的酸和碱 / 中和反应 / pH'),
-  _c(Textbook.renjiao, _chem, _jr, '九年级下册', '第十一单元 盐 化肥', const [],
-      section: '生活中常见的盐 / 化学肥料'),
-  _c(Textbook.renjiao, _chem, _jr, '九年级下册', '第十二单元 化学与生活', const [],
-      section: '人类重要的营养物质 / 化学元素与人体健康 / 有机合成材料'),
+  _c(Textbook.renjiao, _chem, _jr, '九年级下册', '第十一单元 盐 化肥', const [
+    'chem-salt',
+  ], section: '生活中常见的盐 / 化学肥料'),
+  _c(Textbook.renjiao, _chem, _jr, '九年级下册', '第十二单元 化学与生活', const [
+    'chem-life',
+  ], section: '人类重要的营养物质 / 化学元素与人体健康 / 有机合成材料'),
 ];
 
 // ═════════════════════════════ 人教版 · 高中化学 ═════════════════════════════
@@ -326,14 +331,16 @@ final List<TextbookChapter> _renjiaoSeniorChemistry = [
   _c(Textbook.renjiao, _chem, _sr, '必修第一册', '第四章 物质结构 元素周期律', const [
     'chem-periodic',
   ], section: '原子结构与元素周期表 / 元素周期律'),
-  _c(Textbook.renjiao, _chem, _sr, '必修第二册', '第五章 化工生产中的重要非金属元素', const [],
-      section: '硫及其化合物 / 氮及其化合物 / 无机非金属材料'),
+  _c(Textbook.renjiao, _chem, _sr, '必修第二册', '第五章 化工生产中的重要非金属元素', const [
+    'chem-nonmetal',
+  ], section: '硫及其化合物 / 氮及其化合物 / 无机非金属材料'),
   _c(Textbook.renjiao, _chem, _sr, '必修第二册', '第六章 化学反应与能量', const [
     'chem-enthalpy',
     'chem-galvanic',
   ], section: '化学反应与能量变化 / 化学反应的速率与限度'),
-  _c(Textbook.renjiao, _chem, _sr, '必修第二册', '第七章 有机化合物', const [],
-      section: '乙烯 / 乙醇 / 乙酸 / 基本营养物质'),
+  _c(Textbook.renjiao, _chem, _sr, '必修第二册', '第七章 有机化合物', const [
+    'chem-organic',
+  ], section: '乙烯 / 乙醇 / 乙酸 / 基本营养物质'),
   _c(Textbook.renjiao, _chem, _sr, '必修第二册', '第八章 化学与可持续发展', const [],
       section: '自然资源的开发利用 / 环境保护'),
   _c(Textbook.renjiao, _chem, _sr, '选择性必修1', '第一章 化学反应的热效应', const [
@@ -361,20 +368,22 @@ final List<TextbookChapter> _renjiaoSeniorChemistry = [
 
 // ═════════════════════════════ 人教版 · 初中生物 ═════════════════════════════
 final List<TextbookChapter> _renjiaoJuniorBiology = [
-  _c(Textbook.renjiao, _bio, _jr, '七年级上册', '第一单元 生物和生物圈', const [],
-      section: '认识生物 / 了解生物圈 / 生态系统'),
+  _c(Textbook.renjiao, _bio, _jr, '七年级上册', '第一单元 生物和生物圈', const [
+    'bio-jr-ecosystem',
+  ], section: '认识生物 / 了解生物圈 / 生态系统'),
   _c(Textbook.renjiao, _bio, _jr, '七年级上册', '第二单元 生物体的结构层次', const [
     'bio-microscope',
     'bio-cell-structure',
   ], section: '细胞是生命活动的基本单位 / 细胞怎样构成生物体'),
   _c(Textbook.renjiao, _bio, _jr, '七年级上册', '第三单元 生物圈中的绿色植物', const [
-    'bio-photosynthesis',
-    'bio-transpiration',
+    'bio-jr-photosynthesis',
+    'bio-jr-respiration',
+    'bio-jr-transpiration',
   ], section: '绿色植物的光合作用 / 呼吸作用 / 蒸腾作用'),
   _c(Textbook.renjiao, _bio, _jr, '七年级下册', '第四单元 生物圈中的人', const [
-    'bio-digestion',
+    'bio-jr-digestion',
     'bio-blood-gas',
-    'bio-reflex',
+    'bio-jr-reflex',
   ], section: '人体的营养 / 呼吸 / 物质运输 / 生命活动的调节'),
   _c(Textbook.renjiao, _bio, _jr, '八年级上册', '第五单元 生物圈中的其他生物', const [
     'bio-virus',
@@ -383,9 +392,8 @@ final List<TextbookChapter> _renjiaoJuniorBiology = [
     'bio-biodiversity',
   ], section: '认识生物的多样性 / 保护生物的多样性'),
   _c(Textbook.renjiao, _bio, _jr, '八年级下册', '第七单元 生物圈中生命的延续和发展', const [
-    'bio-genetics',
+    'bio-jr-genetics',
     'bio-sex-linked',
-    'bio-mutation',
   ], section: '生物的遗传和变异 / 生物的进化'),
   _c(Textbook.renjiao, _bio, _jr, '八年级下册', '第八单元 健康地生活', const [],
       section: '传染病和免疫 / 用药与急救 / 了解自己增进健康'),
@@ -437,6 +445,9 @@ final List<TextbookChapter> _renjiaoJuniorMath = [
       section: '正数和负数 / 有理数的运算'),
   _c(Textbook.renjiao, _math, _jr, '七年级上册', '第三章 一元一次方程', const [],
       section: '等式的性质 / 解一元一次方程'),
+  _c(Textbook.renjiao, _math, _jr, '七年级上册', '第四章 几何图形初步', const [
+    'math-solid-volume',
+  ], section: '几何图形 / 直线 射线 线段 / 角'),
   _c(Textbook.renjiao, _math, _jr, '七年级下册', '第七章 平面直角坐标系', const [],
       section: '平面直角坐标系 / 坐标方法的简单应用'),
   _c(Textbook.renjiao, _math, _jr, '七年级下册', '第十章 数据的收集、整理与描述', const [],
@@ -454,47 +465,61 @@ final List<TextbookChapter> _renjiaoJuniorMath = [
   _c(Textbook.renjiao, _math, _jr, '八年级下册', '第二十章 数据的分析', const [
     'math-statistics-chart',
   ], section: '数据的集中趋势 / 数据的波动程度'),
-  _c(Textbook.renjiao, _math, _jr, '九年级上册', '第二十一章 一元二次方程', const [],
-      section: '一元二次方程的解法 / 根与系数的关系'),
-  _c(Textbook.renjiao, _math, _jr, '九年级上册', '第二十二章 二次函数', const [],
-      section: '二次函数的图象和性质 / 实际问题与二次函数'),
+  _c(Textbook.renjiao, _math, _jr, '九年级上册', '第二十一章 一元二次方程', const [
+    'math-quadratic-equation',
+  ], section: '一元二次方程的解法 / 根与系数的关系'),
+  _c(Textbook.renjiao, _math, _jr, '九年级上册', '第二十二章 二次函数', const [
+    'math-quadratic-function',
+  ], section: '二次函数的图象和性质 / 实际问题与二次函数'),
   _c(Textbook.renjiao, _math, _jr, '九年级上册', '第二十四章 圆', const [
     'math-circle-area',
   ], section: '圆的有关性质 / 点和圆、直线和圆的位置关系 / 正多边形和圆'),
-  _c(Textbook.renjiao, _math, _jr, '九年级上册', '第二十五章 概率初步', const [],
-      section: '随机事件与概率 / 用列举法求概率'),
-  _c(Textbook.renjiao, _math, _jr, '九年级下册', '第二十六章 反比例函数', const [],
-      section: '反比例函数 / 实际问题与反比例函数'),
-  _c(Textbook.renjiao, _math, _jr, '九年级下册', '第二十七章 相似', const [],
-      section: '相似三角形 / 位似'),
-  _c(Textbook.renjiao, _math, _jr, '九年级下册', '第二十八章 锐角三角函数', const [],
-      section: '锐角三角函数 / 解直角三角形'),
+  _c(Textbook.renjiao, _math, _jr, '九年级上册', '第二十五章 概率初步', const [
+    'math-probability',
+  ], section: '随机事件与概率 / 用列举法求概率'),
+  _c(Textbook.renjiao, _math, _jr, '九年级下册', '第二十六章 反比例函数', const [
+    'math-inverse-proportion',
+  ], section: '反比例函数 / 实际问题与反比例函数'),
+  _c(Textbook.renjiao, _math, _jr, '九年级下册', '第二十七章 相似', const [
+    'math-similar-triangle',
+  ], section: '相似三角形 / 位似'),
+  _c(Textbook.renjiao, _math, _jr, '九年级下册', '第二十八章 锐角三角函数', const [
+    'math-trig-ratio',
+  ], section: '锐角三角函数 / 解直角三角形'),
 ];
 
 // ═════════════════════════════ 人教版 · 高中数学 ═════════════════════════════
 final List<TextbookChapter> _renjiaoSeniorMath = [
   _c(Textbook.renjiao, _math, _sr, '必修第一册', '第一章 集合与常用逻辑用语', const [],
       section: '集合 / 充分条件与必要条件'),
-  _c(Textbook.renjiao, _math, _sr, '必修第一册', '第二章 一元二次函数、方程和不等式', const [],
-      section: '等式性质与不等式性质 / 基本不等式'),
+  _c(Textbook.renjiao, _math, _sr, '必修第一册', '第二章 一元二次函数、方程和不等式', const [
+    'math-inequality',
+  ], section: '等式性质与不等式性质 / 基本不等式'),
   _c(Textbook.renjiao, _math, _sr, '必修第一册', '第三章 函数的概念与性质', const [],
       section: '函数的概念 / 函数的表示 / 幂函数'),
-  _c(Textbook.renjiao, _math, _sr, '必修第一册', '第四章 指数函数与对数函数', const [],
-      section: '指数函数 / 对数函数 / 函数的应用'),
-  _c(Textbook.renjiao, _math, _sr, '必修第一册', '第五章 三角函数', const [],
-      section: '三角函数的概念 / 图象与性质 / 三角恒等变换'),
-  _c(Textbook.renjiao, _math, _sr, '必修第二册', '第六章 平面向量及其应用', const [],
-      section: '平面向量的运算 / 正弦定理与余弦定理'),
+  _c(Textbook.renjiao, _math, _sr, '必修第一册', '第四章 指数函数与对数函数', const [
+    'math-exponential',
+    'math-logarithm',
+  ], section: '指数函数 / 对数函数 / 函数的应用'),
+  _c(Textbook.renjiao, _math, _sr, '必修第一册', '第五章 三角函数', const [
+    'math-trig-function',
+  ], section: '三角函数的概念 / 图象与性质 / 三角恒等变换'),
+  _c(Textbook.renjiao, _math, _sr, '必修第二册', '第六章 平面向量及其应用', const [
+    'math-vector',
+  ], section: '平面向量的运算 / 正弦定理与余弦定理'),
   _c(Textbook.renjiao, _math, _sr, '必修第二册', '第八章 立体几何初步', const [],
       section: '空间几何体 / 点线面的位置关系'),
   _c(Textbook.renjiao, _math, _sr, '必修第二册', '第十章 概率', const [],
       section: '随机事件与概率 / 事件的相互独立性'),
-  _c(Textbook.renjiao, _math, _sr, '选择性必修第一册', '第三章 圆锥曲线的方程', const [],
-      section: '椭圆 / 双曲线 / 抛物线'),
-  _c(Textbook.renjiao, _math, _sr, '选择性必修第二册', '第四章 数列', const [],
-      section: '等差数列 / 等比数列 / 数学归纳法'),
-  _c(Textbook.renjiao, _math, _sr, '选择性必修第二册', '第五章 一元函数的导数及其应用', const [],
-      section: '导数的概念及其意义 / 导数的运算 / 导数在研究函数中的应用'),
+  _c(Textbook.renjiao, _math, _sr, '选择性必修第一册', '第三章 圆锥曲线的方程', const [
+    'math-conic',
+  ], section: '椭圆 / 双曲线 / 抛物线'),
+  _c(Textbook.renjiao, _math, _sr, '选择性必修第二册', '第四章 数列', const [
+    'math-sequence',
+  ], section: '等差数列 / 等比数列 / 数学归纳法'),
+  _c(Textbook.renjiao, _math, _sr, '选择性必修第二册', '第五章 一元函数的导数及其应用', const [
+    'math-derivative',
+  ], section: '导数的概念及其意义 / 导数的运算 / 导数在研究函数中的应用'),
   _c(Textbook.renjiao, _math, _sr, '选择性必修第三册', '第七章 随机变量及其分布', const [],
       section: '条件概率 / 离散型随机变量 / 正态分布'),
 ];
@@ -589,18 +614,18 @@ final List<TextbookChapter> _sujiaoJuniorBiology = [
     'bio-cell-structure',
   ], section: '生物学是探索生命的科学 / 细胞的结构与功能'),
   _c(Textbook.sujiao, _bio, _jr, '七年级上册', '第3章 生物圈中的绿色植物', const [
-    'bio-photosynthesis',
-    'bio-transpiration',
+    'bio-jr-photosynthesis',
+    'bio-jr-transpiration',
   ], section: '绿色植物的光合作用 / 蒸腾作用'),
   _c(Textbook.sujiao, _bio, _jr, '七年级下册', '第9章 人的食物来自环境', const [
-    'bio-digestion',
+    'bio-jr-digestion',
   ], section: '人体需要的主要营养物质 / 人体的消化与吸收'),
   _c(Textbook.sujiao, _bio, _jr, '七年级下册', '第10章 人体内的物质运输和能量供给', const [
     'bio-blood-gas',
-    'bio-respiration',
+    'bio-jr-respiration',
   ], section: '血液和血型 / 人体的呼吸 / 人体能量的供给'),
   _c(Textbook.sujiao, _bio, _jr, '七年级下册', '第12章 人体生命活动的调节', const [
-    'bio-reflex',
+    'bio-jr-reflex',
   ], section: '人体的神经调节 / 激素调节'),
   _c(Textbook.sujiao, _bio, _jr, '八年级上册', '第14章 丰富多彩的生物世界', const [
     'bio-virus',
@@ -611,11 +636,11 @@ final List<TextbookChapter> _sujiaoJuniorBiology = [
   _c(Textbook.sujiao, _bio, _jr, '八年级上册', '第16章 动物的运动和行为', const [],
       section: '动物的运动 / 动物的行为'),
   _c(Textbook.sujiao, _bio, _jr, '八年级上册', '第20章 生物圈是最大的生态系统', const [
-    'bio-ecosystem',
+    'bio-jr-ecosystem',
     'bio-energy-flow',
   ], section: '生物圈 / 生态系统的结构和功能'),
   _c(Textbook.sujiao, _bio, _jr, '八年级下册', '第21章 生物的遗传和变异', const [
-    'bio-genetics',
+    'bio-jr-genetics',
     'bio-sex-linked',
     'bio-inheritance-probability',
   ], section: '遗传的物质基础 / 人的性状和遗传 / 生物的变异'),
@@ -670,6 +695,9 @@ final List<TextbookChapter> _sujiaoSeniorBiology = [
 
 // ═════════════════════════════ 北师大版 · 初中数学 ═════════════════════════════
 final List<TextbookChapter> _beishidaJuniorMath = [
+  _c(Textbook.beishida, _math, _jr, '七年级上册', '第一章 丰富的图形世界', const [
+    'math-solid-volume',
+  ], section: '生活中的立体图形 / 展开与折叠'),
   _c(Textbook.beishida, _math, _jr, '七年级上册', '第三章 整式及其加减', const [],
       section: '字母表示数 / 整式的加减'),
   _c(Textbook.beishida, _math, _jr, '七年级上册', '第五章 一元一次方程', const [],
@@ -685,6 +713,9 @@ final List<TextbookChapter> _beishidaJuniorMath = [
   _c(Textbook.beishida, _math, _jr, '八年级上册', '第四章 一次函数', const [
     'math-linear-function',
   ], section: '函数 / 一次函数的图象 / 一次函数的应用'),
+  _c(Textbook.beishida, _math, _jr, '八年级上册', '第六章 数据的分析', const [
+    'math-data-analysis',
+  ], section: '平均数 / 中位数与众数 / 方差'),
   _c(Textbook.beishida, _math, _jr, '八年级上册', '第七章 平行线的证明', const [],
       section: '为什么要证明 / 平行线的判定与性质'),
   _c(Textbook.beishida, _math, _jr, '八年级下册', '第一章 三角形的证明', const [
@@ -692,42 +723,62 @@ final List<TextbookChapter> _beishidaJuniorMath = [
   ], section: '等腰三角形 / 直角三角形 / 勾股定理'),
   _c(Textbook.beishida, _math, _jr, '八年级下册', '第六章 平行四边形', const [],
       section: '平行四边形的性质与判定'),
-  _c(Textbook.beishida, _math, _jr, '九年级上册', '第二章 一元二次方程', const [],
-      section: '认识一元二次方程 / 用配方法求解 / 根与系数的关系'),
-  _c(Textbook.beishida, _math, _jr, '九年级上册', '第六章 反比例函数', const [],
-      section: '反比例函数的图象与性质 / 反比例函数的应用'),
-  _c(Textbook.beishida, _math, _jr, '九年级下册', '第一章 直角三角形的边角关系', const [],
-      section: '锐角三角函数 / 解直角三角形'),
+  _c(Textbook.beishida, _math, _jr, '九年级上册', '第二章 一元二次方程', const [
+    'math-quadratic-equation',
+  ], section: '认识一元二次方程 / 用配方法求解 / 根与系数的关系'),
+  _c(Textbook.beishida, _math, _jr, '九年级上册', '第四章 图形的相似', const [
+    'math-similar-triangle',
+  ], section: '成比例线段 / 相似三角形的性质 / 图形的位似'),
+  _c(Textbook.beishida, _math, _jr, '九年级上册', '第六章 反比例函数', const [
+    'math-inverse-proportion',
+  ], section: '反比例函数的图象与性质 / 反比例函数的应用'),
+  _c(Textbook.beishida, _math, _jr, '九年级下册', '第一章 直角三角形的边角关系', const [
+    'math-trig-ratio',
+  ], section: '锐角三角函数 / 解直角三角形'),
+  _c(Textbook.beishida, _math, _jr, '九年级下册', '第二章 二次函数', const [
+    'math-quadratic-function',
+  ], section: '二次函数的图象与性质 / 二次函数与一元二次方程'),
   _c(Textbook.beishida, _math, _jr, '九年级下册', '第三章 圆', const [
     'math-circle-area',
   ], section: '圆 / 圆周角和圆心角 / 确定圆的条件'),
   _c(Textbook.beishida, _math, _jr, '九年级下册', '第四章 统计与概率', const [
     'math-statistics-chart',
+    'math-probability',
   ], section: '数据的集中趋势 / 概率初步'),
 ];
 
 // ═════════════════════════════ 北师大版 · 高中数学 ═════════════════════════════
 final List<TextbookChapter> _beishidaSeniorMath = [
-  _c(Textbook.beishida, _math, _sr, '必修第一册', '第一章 预备知识', const [],
-      section: '集合 / 不等式'),
+  _c(Textbook.beishida, _math, _sr, '必修第一册', '第一章 预备知识', const [
+    'math-inequality',
+  ], section: '集合 / 不等式'),
   _c(Textbook.beishida, _math, _sr, '必修第一册', '第二章 函数', const [],
       section: '函数的概念与表示 / 函数的单调性 / 函数的奇偶性'),
-  _c(Textbook.beishida, _math, _sr, '必修第一册', '第三章 指数运算与指数函数', const [],
-      section: '指数运算 / 指数函数'),
+  _c(Textbook.beishida, _math, _sr, '必修第一册', '第三章 指数运算与指数函数', const [
+    'math-exponential',
+  ], section: '指数运算 / 指数函数'),
+  _c(Textbook.beishida, _math, _sr, '必修第一册', '第四章 对数运算与对数函数', const [
+    'math-logarithm',
+  ], section: '对数运算 / 对数函数'),
   _c(Textbook.beishida, _math, _sr, '必修第一册', '第五章 函数应用', const [],
       section: '方程解的存在性 / 函数的零点'),
-  _c(Textbook.beishida, _math, _sr, '必修第二册', '第一章 三角函数', const [],
-      section: '任意角与弧度制 / 三角函数图象与性质'),
-  _c(Textbook.beishida, _math, _sr, '必修第二册', '第二章 平面向量及其应用', const [],
-      section: '平面向量 / 正弦定理与余弦定理'),
+  _c(Textbook.beishida, _math, _sr, '必修第二册', '第一章 三角函数', const [
+    'math-trig-function',
+  ], section: '任意角与弧度制 / 三角函数图象与性质'),
+  _c(Textbook.beishida, _math, _sr, '必修第二册', '第二章 平面向量及其应用', const [
+    'math-vector',
+  ], section: '平面向量 / 正弦定理与余弦定理'),
   _c(Textbook.beishida, _math, _sr, '必修第二册', '第六章 立体几何初步', const [],
       section: '基本立体图形 / 空间点线面关系'),
-  _c(Textbook.beishida, _math, _sr, '选择性必修第一册', '第二章 圆锥曲线', const [],
-      section: '椭圆 / 双曲线 / 抛物线'),
-  _c(Textbook.beishida, _math, _sr, '选择性必修第二册', '第一章 数列', const [],
-      section: '等差数列 / 等比数列'),
-  _c(Textbook.beishida, _math, _sr, '选择性必修第二册', '第二章 导数及其应用', const [],
-      section: '导数概念 / 导数运算 / 导数的应用'),
+  _c(Textbook.beishida, _math, _sr, '选择性必修第一册', '第二章 圆锥曲线', const [
+    'math-conic',
+  ], section: '椭圆 / 双曲线 / 抛物线'),
+  _c(Textbook.beishida, _math, _sr, '选择性必修第二册', '第一章 数列', const [
+    'math-sequence',
+  ], section: '等差数列 / 等比数列'),
+  _c(Textbook.beishida, _math, _sr, '选择性必修第二册', '第二章 导数及其应用', const [
+    'math-derivative',
+  ], section: '导数概念 / 导数运算 / 导数的应用'),
   _c(Textbook.beishida, _math, _sr, '选择性必修第一册', '第六章 概率', const [],
       section: '随机事件 / 离散型随机变量'),
 ];
