@@ -349,6 +349,8 @@ class AppState extends ChangeNotifier {
   }
 
   Future<void> resetAll() async {
+    // 引导标记不属于学习记录，清空后不再重复展示引导页
+    final keepGuideSeen = guideSeen;
     await Storage.clearAll();
     profile = Profile();
     progress = {};
@@ -360,7 +362,7 @@ class AppState extends ChangeNotifier {
     homeworks = [];
     entitlements = defaultEntitlements;
     textbook = Textbook.renjiao;
-    guideSeen = false;
+    guideSeen = keepGuideSeen;
     ready = true;
     notifyListeners();
   }
