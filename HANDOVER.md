@@ -12,11 +12,12 @@
 | 项目 | 开物实验室 —— 完全免费的中学虚拟实验室（Flutter） |
 | 仓库 | `https://github.com/daniel-smith-9504/shiyan`（公开仓库，branch `main`） |
 | 本地路径 | `/workspace` |
-| 内容规模 | **202 个实验 / 693 个操作步骤 / 610 道题 / 27 个知识模块 / 15 个实验室 / 6 个学科** |
-| 学科分布 | 物理 73、化学 40、生物 35、数学 20、科技 18、科学 16 |
-| 学段分布 | 初中 105、高中 93、小学 4 |
-| 测试状态 | `flutter test` → **742 项全部通过** ✅ · `flutter analyze` 零问题 ✅ |
+| 内容规模 | **217 个实验 / 741 个操作步骤 / 660 道题 / 27 个知识模块 / 15 个实验室 / 6 个学科** |
+| 学科分布 | 物理 77、化学 44、生物 42、数学 20、科技 18、科学 16 |
+| 学段分布 | 初中 120、高中 93、小学 4 |
+| 测试状态 | `flutter test` → **787 项全部通过** ✅ · `flutter analyze` 零问题 ✅ |
 | 核心约束 | **所有功能永久免费，无付费点、无账号、无服务器**，数据全部存本地 |
+| **当前开发重心** | **只做初中 / 高中的物理、化学、生物**（用户 2026-12-04 明确） |
 
 ---
 
@@ -43,6 +44,41 @@
 - `LabCard` 用 `Container` 包裹导致内部 `ListTile` 的墨水效果被遮挡（Flutter 断言），改为 `Material` + `shape` 实现。
 
 > 注意：原版 Dart 逻辑受 VMProtect 保护、实验内容服务端下发，因此对照表对齐的是信息架构与功能形态，不是逐条内容复制。
+
+### 范围收窄：只做初高中物理 / 化学 / 生物（2026-12-04 用户明确）
+
+用户要求：**「只用做初高中的物理化学和生物，其他不用做」**。
+
+执行口径：
+
+- **继续投入**的三科：物理（初中 53 / 高中 24）、化学（初中 23 / 高中 21）、生物（初中 18 / 高中 24）。
+- **保留但不再扩充**：数学 20、科技 18、科学 16、小学 4 个。已交付的内容与测试全部保留，不删不改，后续不再新增。
+- 新增内容一律落在 `phy-*` / `chem-*` / `bio-*` 三个前缀下，且 `stage` 只能是 `junior` 或 `senior`。
+
+### 本轮新增内容（+14 个实验，202 → 217）
+
+新建两个目录文件与一个模型文件：
+
+| 文件 | 内容 |
+| --- | --- |
+| `lib/engine/models/core_lab.dart`（新） | 7 个仿真模型：`SoundGenerateModel`、`EchoRangingModel`、`SeedGerminationModel`、`BloodCirculationModel`、`FoodChainModel`、`ReactionTypeModel`、`ImmunityModel` |
+| `lib/content/catalog_core.dart`（新） | 8 个实验：声音的产生与传播、回声测距、种子的结构与萌发、血液与血液循环、食物链与能量流动、人体的三道防线、化学反应的基本类型、溶质质量分数的计算 |
+| `lib/content/catalog_core2.dart`（新） | 6 个实验：平面镜成像、凸透镜成像规律、观察植物细胞、肺泡与组织的气体交换、生物的变异、中和反应、气体体积与压强的关系 |
+
+内容补的是这些真实缺口（对照人教版目录逐条核对）：
+
+- **初中物理「声现象」原本只有 1 个实验**（八年级有整整一章）→ 补到 3 个。
+- **初中生物只有 11 个**，缺种子萌发、血液循环、食物链、免疫防线、气体交换、变异 → 补到 18 个。
+- **初中化学缺反应类型判别、质量分数计算、中和反应 pH 计算、气体压强体积关系** → 补到 23 个。
+
+### 写新实验时的几个坑（都踩过了）
+
+1. **`ParamCalcModel` 的参数 key 与读数 key 是两回事。** `params` 里的 key 是控件 key（英文），`template` 返回的 Map 的 key 才会成为 `snapshot.numbers` 的 key（可以写中文）。步骤的 `.when('物距', 40.0)` 引用的是 **template 输出 key**，不是控件 key。
+2. **`ParamCalcModel` 的 `params` 不支持 `divisions` / `optionLabels`**（只有 `SimControl` 有）。想在计算型实验里做「平面镜 / 凹面镜」这种枚举，得自己写模型。
+3. **`StepBuilder.when()` 用相对容差**（2%），所以 `when('压强', 99.77)` 能匹配 99.7699，但 `when('pH', 7.0)` 在 pH=6.999 时也能过。算不准就直接用 `whenNear()` 给绝对容差。
+4. **pH 计算别自己写 `log10`。** 一开始手写 `_log10` 且 `x <= 1` 直接返回 0，导致 pH 全错。直接用 `dart:math` 的 `math.log(x) / math.ln10`。
+5. **字体覆盖会卡提交**：内置文泉驿微米黑没有 `⁺`（U+207A）和 `⁻`（U+207B）字形，写化学式要用 `H+` / `OH-` 这种纯 ASCII 上标写法（本仓库既有约定）。`test/font_coverage_test.dart` 会拦下来。
+6. **`StepBuilder.when()` 只能引用模型快照里存在的键**，否则 `test/auto_reachability_test.dart` 会报「引用了模型快照中不存在的读数键」。
 
 ### 环境提醒
 
@@ -156,9 +192,9 @@ lib/
   - 有效数字处理 `f` / `sci` / `sigFigs` / `roundSig`
   - 线性拟合 `linearFit`、多元拟合 `multiFit`
   - `norm` / `clamp` / `rand`
-- **27 个仿真模型文件**，覆盖 6 个学科：
-  `mechanics` / `mechanics_extra` / `mechanics_more` / `newton_lab` / `physics_batch3` / `batch4_physics` / `optics` / `optics_extra` / `electricity` / `electricity_extra` / `electricity_more` / `thermal` / `chemistry_sim` / `chemistry_extra` / `chemistry_more` / `chemistry_batch3` / `batch4_chem_bio` / `bio_sim` / `bio_extra` / `bio_more` / `bio_tech_batch3` / `tech_extra` / `tech_more` / `misc` / `math_sim` / `science_lab`
-- **通用模型抽象**（这是把 19 个原始模型扩展成 202 个实验的杠杆）：
+- **28 个仿真模型文件**，覆盖 6 个学科：
+  `mechanics` / `mechanics_extra` / `mechanics_more` / `newton_lab` / `physics_batch3` / `batch4_physics` / `optics` / `optics_extra` / `electricity` / `electricity_extra` / `electricity_more` / `thermal` / `chemistry_sim` / `chemistry_extra` / `chemistry_more` / `chemistry_batch3` / `batch4_chem_bio` / `bio_sim` / `bio_extra` / `bio_more` / `bio_tech_batch3` / `tech_extra` / `tech_more` / `misc` / `math_sim` / `science_lab` / `core_lab`
+- **通用模型抽象**（这是把 19 个原始模型扩展成 217 个实验的杠杆）：
   - `ParamCalcModel`：参数 → 公式 → 结果，支持 sweep 出曲线
   - `ReadingModel`：多次测量 → 平均值 / 偏差
   - `QualitativeModel`：定性现象卡片序列
@@ -167,9 +203,9 @@ lib/
 
 | 模块 | 页面 | 状态 |
 | --- | --- | --- |
-| 虚拟实验 | `experiment_page.dart` | ✅ 202 个实验全部有装置 + 分步引导 + 读数 |
+| 虚拟实验 | `experiment_page.dart` | ✅ 217 个实验全部有装置 + 分步引导 + 读数 |
 | DIY 实验室 | `diy_page.dart` | ✅ 器材库拼装，推导读数与公式，可保存自定义实验 |
-| 题库与考试 | `bank_page.dart` / `exam_page.dart` | ✅ 610 道题，支持组卷考试 |
+| 题库与考试 | `bank_page.dart` / `exam_page.dart` | ✅ 660 道题，支持组卷考试 |
 | 学习计划 | `plan_page.dart` | ✅ 按模块排期 |
 | 我的作业 | `homework_page.dart` | ✅ 本地组建 + 逐题作答 + 正确率统计 |
 | 实验室入口 | `labs_page.dart` | ✅ 15 个实验室，首页横滑直达 |
@@ -185,7 +221,7 @@ lib/
 
 #### 2.5 质量保障
 
-`flutter test` → **742 项全部通过**，`flutter analyze lib test` → **零问题**，覆盖：
+`flutter test` → **787 项全部通过**，`flutter analyze lib test` → **零问题**，覆盖：
 - 实验目录完整性、题目合法性
 - 每个仿真模型的物理/化学正确性（回归测试）
 - 数值工具与序列化往返
@@ -212,11 +248,13 @@ lib/
 
 #### P1 —— 内容与体验补齐
 
-3. **科学学科只有 16 个实验**
-   刚补齐 5 个方向（小学启蒙 / 近代科学史 / 综合科学 / 家庭生活 / 体育运动），相比物理 73 仍偏少，可继续扩。
+3. **初中生物 / 初中化学仍偏少**
+   本轮已补到初中生物 18 个、初中化学 23 个（对照人教版目录，缺的主要是实验活动类内容）。继续扩的方向：初中生物的「人体的呼吸系统 / 泌尿系统 / 运动系统」「绿色植物的分类与繁殖」，初中化学的「常见的酸碱盐性质」「化学与生活」。
 
-4. **科技学科定位模糊**
-   18 个实验（超声波、桁架、齿轮、光控、PWM、逻辑门……）偏"信息科技/通用技术"，和原版 APK 的覆盖范围是否一致需要复核。
+4. **高中生物「稳态与调节」「遗传的分子基础」可补**
+   高中生物 24 个，稳态调节、神经-体液-免疫调节网络、基因表达等专题还没有独立实验。
+
+> **注意**：按 2026-12-04 的范围收窄，**科学 / 数学 / 科技三科不再扩充**，已有的 16 / 20 / 18 个实验保留可用即可。
 
 #### P2 —— 打磨
 
@@ -238,7 +276,7 @@ export FLUTTER_STORAGE_BASE_URL=https://storage.flutter-io.cn
 
 flutter pub get
 flutter analyze lib test    # ← 应为零问题
-flutter test               # ← 确认 742 项仍然全绿
+flutter test               # ← 确认 787 项仍然全绿
 ```
 
 > **⚠️ 沙箱会被重置。** 本会话已发生多次重置，`/opt/flutter` SDK、`/opt/android-sdk`、`~/.pub-cache` 都会消失，但 `/workspace` 保留。SDK 恢复方法见第 0.5 节「环境提醒」。
@@ -246,11 +284,13 @@ flutter test               # ← 确认 742 项仍然全绿
 
 ### 然后按优先级推进
 
+> **范围限定：只做初高中物理 / 化学 / 生物。** 下面第 2、5 项已作废（不再扩充科学 / 科技）。
+
 1. **补跑 `flutter build apk --release`**（Web 已验证通过）
-2. **扩充科学学科**（目前 16 个，可继续补到 30+）
+2. **~~扩充科学学科~~ → 改为扩充初中生物 / 初中化学**（当前初中生物 18、初中化学 23）
 3. **视觉回归核对**（`flutter test tool/render_canvases.dart` 后看 PNG）
 4. **换应用图标与启动图**
-5. **复核科技学科定位**
+5. **~~复核科技学科定位~~**（已不在范围内）
 
 ### Git 节奏（用户明确要求「以后干多少，存多少」）
 
@@ -293,13 +333,15 @@ git push origin main
 
 ### Q3 —— 内容广度还要不要继续扩？
 
-现在 202 个实验，物理 73 个仍占最大头，科学刚补到 16 个。
+**已定（2026-12-04）：只做初高中的物理、化学、生物。** 科学 / 数学 / 科技 / 小学不再扩充。
 
-**问用户：接下来优先扩哪个方向？**
-- 继续补科学学科（家庭 / 体育运动 / 近代科学史还有空间）
-- 补小学学段（目前只有 4 个小学科学实验）
-- 继续加物理的深度实验（拓展已有强项）
-- 加更多"科技/通用技术"实验
+现状：217 个实验，物理 77、化学 44、生物 42，三科合计 163。
+
+**若用户后续要调整方向，可选：**
+- 继续加深初中生物（人体的呼吸系统 / 泌尿系统 / 运动系统、绿色植物分类与繁殖）
+- 继续加深初中化学（常见酸碱盐的性质、化学与生活）
+- 继续加深高中生物（稳态与调节、神经-体液-免疫调节网络、基因表达）
+- 继续加深高中物理（电磁场与电磁波、近代物理）
 
 ### Q4 —— 是否需要打包发布？
 
@@ -374,7 +416,7 @@ export PUB_HOSTED_URL=https://pub.flutter-io.cn
 export FLUTTER_STORAGE_BASE_URL=https://storage.flutter-io.cn
 
 flutter analyze lib test                         # 静态检查（应为 0 issue）
-flutter test                                     # 742 项测试
+flutter test                                     # 787 项测试
 flutter test test/diy_test.dart                  # 单文件测试
 flutter run -d chrome                            # Web 运行
 flutter build web --release                      # Web 构建（已验证通过）
@@ -398,6 +440,7 @@ GitHub **公开仓库也不支持匿名写入**，必须有 token。本会话尝
 
 ## 8. 一句话总结
 
-> 工程主体已经完成：**202 个实验全部可交互、有分步引导、有配套题；15 个实验室入口对齐原版；我的作业 / 本地分享 / 帮助 / 首次引导全部落地；会员系统恒为免费；742 项测试全绿；analyze 零问题；代码已推送到 GitHub**。
-> 剩下的主要是：**跑一次 APK 构建 → 继续扩科学与小学内容 → 换应用图标 → 视觉回归核对**。
+> 工程主体已经完成：**217 个实验全部可交互、有分步引导、有配套题；15 个实验室入口对齐原版；我的作业 / 本地分享 / 帮助 / 首次引导全部落地；会员系统恒为免费；787 项测试全绿；analyze 零问题；代码已推送到 GitHub**。
+> 内容方向已收窄为**只做初高中物理 / 化学 / 生物**（科学 / 数学 / 科技 / 小学保留现状不再扩充）。
+> 剩下的主要是：**跑一次 APK 构建 → 继续补初中生物与初中化学 → 换应用图标 → 视觉回归核对**。
 > "要不要加账号云同步"仍需要先问用户；"要不要接大模型"已按用户要求定为不接。

@@ -36,10 +36,10 @@ class ContentLabs {
     LabNode(
       id: 'lab-mech',
       title: '受力实验室',
-      description: '杠杆、滑轮、摩擦与运动中的力',
+      description: '杠杆、滑轮、摩擦、运动中的力与声音的产生',
       icon: 'push',
       subject: Subject.physics,
-      moduleIds: ['phy-mech', 'phy-senior-mech', 'tech-structure'],
+      moduleIds: ['phy-mech', 'phy-senior-mech', 'phy-sound', 'tech-structure'],
     ),
     LabNode(
       id: 'lab-em',

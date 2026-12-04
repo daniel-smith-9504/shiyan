@@ -14,6 +14,7 @@ import 'package:kaiwu_lab/engine/models/chemistry_batch3.dart';
 import 'package:kaiwu_lab/engine/models/chemistry_extra.dart';
 import 'package:kaiwu_lab/engine/models/chemistry_more.dart';
 import 'package:kaiwu_lab/engine/models/chemistry_sim.dart';
+import 'package:kaiwu_lab/engine/models/core_lab.dart';
 import 'package:kaiwu_lab/engine/models/electricity.dart';
 import 'package:kaiwu_lab/engine/models/electricity_extra.dart';
 import 'package:kaiwu_lab/engine/models/electricity_more.dart';
@@ -660,6 +661,13 @@ void main() {
         EsterificationModel(),
         SportEnergyModel(),
         MaterialBurnModel(),
+        SoundGenerateModel(),
+        EchoRangingModel(),
+        SeedGerminationModel(),
+        BloodCirculationModel(),
+        FoodChainModel(),
+        ReactionTypeModel(),
+        ImmunityModel(),
       ];
       final recorder = PictureRecorder();
       final canvas = Canvas(recorder);

@@ -147,7 +147,7 @@
 
 ### 必做（全部已完成 ✅）
 1. 新增 **小学** 学段 — `GradeStage.primary`，配套 4 个小学科学实验
-2. 学科口径补 **科学**（家庭 / 体育运动 / 近代 / 综合）— `Subject.science`，共 16 个实验，分布在 5 个模块
+2. 学科口径补 **科学**（家庭 / 体育运动 / 近代 / 综合）— `Subject.science`，共 16 个实验，分布在 5 个模块（2026-12-04 起不再扩充，见 §9）
 3. 知识模块树按原版 **15 个实验室** 重组 — `lib/content/labs.dart` 定义 `ContentLabs.all`（15 项），首页横滑条 + 实验室页；模块从 21 扩到 27
 4. 补 **学习记录导出/导入** — `lib/core/backup.dart` + `lib/core/file_io.dart`（native / web / stub 三套实现），备份含作业
 5. **我的作业** 功能 — `lib/domain/homework.dart` + `lib/ui/pages/homework_page.dart`，支持从错题本 / 按学科抽题 / 手动选题组建，逐题作答并统计正确率
@@ -160,3 +160,44 @@
 
 ### 保留（超纲拓展，不冲突）
 数学学科、科技（信息科技/通用技术）学科、本地规则引擎形态的「AI 学习建议」。
+
+---
+
+## 9. 后续内容方向（2026-12-04 起）
+
+用户明确：**「只用做初高中的物理化学和生物，其他不用做」**。
+
+| 学科 | 当前实验数 | 是否继续投入 |
+| --- | --- | --- |
+| 物理 | 77（初中 53 / 高中 24） | ✅ 继续 |
+| 化学 | 44（初中 23 / 高中 21） | ✅ 继续 |
+| 生物 | 42（初中 18 / 高中 24） | ✅ 继续 |
+| 科学 | 16 | ⛔ 保留现状，不再扩充 |
+| 数学 | 20 | ⛔ 保留现状，不再扩充 |
+| 科技 | 18 | ⛔ 保留现状，不再扩充 |
+| 小学科学 | 4 | ⛔ 保留现状，不再扩充 |
+
+新增内容一律落在 `phy-*` / `chem-*` / `bio-*` 前缀下，`stage` 限定 `junior` / `senior`。
+
+### 本轮（范围收窄后）新增的 14 个实验
+
+| 学科 · 学段 | 实验 | 仿真模型 |
+| --- | --- | --- |
+| 物理 · 初中 | 声音是怎样产生的 | `SoundGenerateModel`（新） |
+| 物理 · 初中 | 回声测距 | `EchoRangingModel`（新） |
+| 物理 · 初中 | 平面镜成像 | `ParamCalcModel` |
+| 物理 · 初中 | 凸透镜成像规律 | `ParamCalcModel` |
+| 生物 · 初中 | 种子的结构与萌发 | `SeedGerminationModel`（新） |
+| 生物 · 初中 | 血液与血液循环 | `BloodCirculationModel`（新） |
+| 生物 · 初中 | 食物链与能量流动 | `FoodChainModel`（新） |
+| 生物 · 初中 | 人体的三道防线 | `ImmunityModel`（新） |
+| 生物 · 初中 | 观察植物细胞 | `CellStructureModel`（复用） |
+| 生物 · 初中 | 肺泡与组织的气体交换 | `BloodGasModel`（复用） |
+| 生物 · 初中 | 生物的变异 | `ParamCalcModel` |
+| 化学 · 初中 | 化学反应的基本类型 | `ReactionTypeModel`（新） |
+| 化学 · 初中 | 溶质质量分数的计算 | `ParamCalcModel` |
+| 化学 · 初中 | 中和反应 | `ParamCalcModel` |
+| 化学 · 初中 | 气体体积与压强的关系 | `ParamCalcModel` |
+
+新增模型文件：`lib/engine/models/core_lab.dart`。
+新增内容目录：`lib/content/catalog_core.dart`、`lib/content/catalog_core2.dart`。

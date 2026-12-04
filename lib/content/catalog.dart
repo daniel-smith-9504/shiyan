@@ -14,6 +14,8 @@ import 'catalog_batch3.dart';
 import 'catalog_batch4.dart';
 import 'catalog_bio_jr.dart';
 import 'catalog_chem2.dart';
+import 'catalog_core.dart';
+import 'catalog_core2.dart';
 import 'catalog_expand2.dart';
 import 'catalog_junior.dart';
 import 'catalog_math.dart';
@@ -110,6 +112,8 @@ final List<Experiment> _experiments = [
   ...chemistryExperiments2,
   ...biologyJuniorExperiments,
   ...organicAndScienceExperiments,
+  ...coreSubjectExperiments,
+  ...coreSubjectExperiments2,
   // ───────────────────────── 初中物理：运动和力 ─────────────────────────
   ExperimentBuilder(
     id: 'phy-pendulum',

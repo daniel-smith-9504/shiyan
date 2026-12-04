@@ -1168,4 +1168,83 @@ final Map<String, List<List<Object>>> _scripts = {
     [_p('mu', 0.8)],
     [_p('mass', 1000.0)],
   ],
+  // ── 初高中核心学科补充 ──
+  'phy-sound-produce': [
+    [_p('freq', 200.0)],
+    [_p('freq', 1000.0)],
+    [_p('medium', 2.0)],
+    [_p('medium', 3.0)],
+  ],
+  'phy-sound-echo': [
+    [_p('distance', 34.0)],
+    [_p('temp', 30.0)],
+    [_p('distance', 100.0)],
+  ],
+  'bio-jr-seed': [
+    [_p('water', 60.0)],
+    [_p('temp', 5.0)],
+    [_p('temp', 25.0)],
+    [_p('air', 0.0)],
+  ],
+  'bio-jr-blood': [
+    [_p('heartRate', 72.0)],
+    [_p('stroke', 70.0)],
+    [_p('heartRate', 120.0)],
+  ],
+  'bio-jr-food-chain': [
+    [_p('sun', 100.0)],
+    [_p('length', 4.0)],
+    [_p('disturb', 50.0)],
+  ],
+  'bio-jr-immunity': [
+    [_p('pathogen', 40.0)],
+    [_p('vaccine', 80.0)],
+    [_p('pathogen', 100.0)],
+  ],
+  'chem-jr-reaction-type': [
+    [_p('type', 0.0)],
+    [_p('type', 1.0)],
+    [_p('type', 2.0)],
+    [_p('type', 3.0)],
+  ],
+  'chem-jr-solution-mass': [
+    [_p('solute', 50.0)],
+    [_p('water', 200.0)],
+    [_p('solute', 10.0)],
+  ],
+  'phy-jr-mirror': [
+    [_p('objectDist', 40.0)],
+    [_p('objectHeight', 25.0)],
+    [_p('objectDist', 80.0)],
+  ],
+  'phy-jr-lens': [
+    [_p('focal', 10.0), _p('u', 30.0)],
+    [_p('u', 40.0)],
+    [_p('u', 8.0)],
+  ],
+  'bio-jr-cell': [
+    [_p('index', 0.0)],
+    [_p('index', 1.0)],
+    [_p('index', 3.0)],
+    [_p('index', 5.0)],
+  ],
+  'bio-jr-gas-exchange': [
+    [_p('site', 0.0)],
+    [_p('site', 1.0)],
+  ],
+  'bio-jr-variation': [
+    [_p('offspring', 8.0), _p('total', 100.0)],
+    [_p('offspring', 25.0)],
+    [_p('heritable', 100.0)],
+  ],
+  'chem-jr-neutralization': [
+    [_p('hcl', 2.0), _p('naoh', 2.0)],
+    [_p('hcl', 4.0)],
+    [_p('hcl', 2.0), _p('naoh', 5.0)],
+  ],
+  'chem-jr-gas-volume': [
+    [_p('volume', 2.0), _p('temp', 27.0)],
+    [_p('volume', 1.0)],
+    [_p('temp', 100.0), _p('volume', 2.49)],
+  ],
 };

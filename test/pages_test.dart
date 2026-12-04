@@ -237,7 +237,7 @@ void main() {
       await tester.tap(find.text('受力实验室'));
       await tester.pumpAndSettle();
 
-      expect(find.text('杠杆、滑轮、摩擦与运动中的力'), findsOneWidget);
+      expect(find.text('杠杆、滑轮、摩擦、运动中的力与声音的产生'), findsOneWidget);
       expect(find.text('运动和力'), findsWidgets);
     });
   });
