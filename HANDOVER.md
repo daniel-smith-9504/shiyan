@@ -67,6 +67,48 @@ flutter pub get
 
 沙箱只有 2 核，Gradle 并行会把机器拖死（曾导致 shell 完全无响应），构建时把 `org.gradle.workers.max` 与 `org.gradle.parallel` 都设成 1。
 
+Gradle 还会因为内存不足被 OOM kill（报 `Gradle build daemon disappeared unexpectedly`）。限内存配置写进 `~/.gradle/gradle.properties`：
+
+```properties
+org.gradle.jvmargs=-Xmx1024m -XX:MaxMetaspaceSize=384m -XX:+UseSerialGC
+org.gradle.workers.max=1
+org.gradle.parallel=false
+org.gradle.daemon=false
+kotlin.compiler.execution.strategy=in-process
+kotlin.incremental=false
+```
+
+### 沙箱重置把 git 仓库写坏时的恢复
+
+重置偶尔会把 `.git/objects` 里的一部分 object 写成 **0 字节**，此时 `git status` 报 `fatal: bad object HEAD`。`/workspace` 本身是保留的，按下面顺序恢复即可（**不要重新 clone，会丢掉本地改动**）：
+
+```bash
+cd /workspace
+find .git/objects -type f -size 0 -delete
+git fetch origin --refetch
+git log --oneline -3        # 确认提交还在
+git status --short          # 确认工作区干净
+```
+
+若 push 时报 `Author identity unknown`，先补上身份（与既有提交保持一致）：
+
+```bash
+git config user.name "daniel-smith-9504"
+git config user.email "daniel.smith9504@gmail.com"
+```
+
+若 `~/.git-credentials` 丢失，但 `gh` CLI 仍处于登录状态，改用 gh 当凭据助手：
+
+```bash
+git config credential.helper '!gh auth git-credential'
+```
+
+注意：本仓库的提交不一定在 `main` 分支上（agent 分支 `trae/agent-xxxx`），推送到 main 用：
+
+```bash
+git push origin trae/agent-xxxx:main
+```
+
 ---
 
 ## 1. 这个项目要做什么
