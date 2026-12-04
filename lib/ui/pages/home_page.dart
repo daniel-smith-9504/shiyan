@@ -279,8 +279,8 @@ class _HomePageState extends State<HomePage> {
                         child: _ShortcutCard(
                           icon: Icons.handyman_rounded,
                           color: AppColors.primary,
-                          title: '我的实验室',
-                          subtitle: '自己拼装装置',
+                          title: '自由操作台',
+                          subtitle: '随便拼装探索',
                           onTap: () => Navigator.of(context).push(
                             MaterialPageRoute(builder: (_) => const DiyPage()),
                           ),

@@ -295,7 +295,7 @@ class ProfilePage extends StatelessWidget {
                   ),
             const SizedBox(height: 24),
             const SectionTitle(
-              title: '我的实验室',
+              title: '自由操作台',
               icon: Icons.handyman_rounded,
               color: AppColors.primary,
             ),
@@ -312,7 +312,7 @@ class ProfilePage extends StatelessWidget {
                   Expanded(
                     child: Text(
                       state.diyExperiments.isEmpty
-                          ? '还没有保存过装置，去拼装一个吧'
+                          ? '还没有保存过装置，去自由拼装一个吧'
                           : '已保存 ${state.diyExperiments.length} 个装置',
                       style: const TextStyle(
                           color: AppColors.textDim, fontSize: 13),
