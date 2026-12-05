@@ -169,9 +169,9 @@
 
 | 学科 | 当前实验数 | 是否继续投入 |
 | --- | --- | --- |
-| 物理 | 77（初中 53 / 高中 24） | ✅ 继续 |
-| 化学 | 44（初中 23 / 高中 21） | ✅ 继续 |
-| 生物 | 42（初中 18 / 高中 24） | ✅ 继续 |
+| 物理 | 79（初中 53 / 高中 26） | ✅ 继续 |
+| 化学 | 46（初中 23 / 高中 23） | ✅ 继续 |
+| 生物 | 44（初中 19 / 高中 25） | ✅ 继续 |
 | 科学 | 16 | ⛔ 保留现状，不再扩充 |
 | 数学 | 20 | ⛔ 保留现状，不再扩充 |
 | 科技 | 18 | ⛔ 保留现状，不再扩充 |
@@ -179,7 +179,7 @@
 
 新增内容一律落在 `phy-*` / `chem-*` / `bio-*` 前缀下，`stage` 限定 `junior` / `senior`。
 
-### 本轮（范围收窄后）新增的 14 个实验
+### 本轮（范围收窄后）新增的 21 个实验
 
 | 学科 · 学段 | 实验 | 仿真模型 |
 | --- | --- | --- |
@@ -187,6 +187,8 @@
 | 物理 · 初中 | 回声测距 | `EchoRangingModel`（新） |
 | 物理 · 初中 | 平面镜成像 | `ParamCalcModel` |
 | 物理 · 初中 | 凸透镜成像规律 | `ParamCalcModel` |
+| 物理 · 高中 | 简谐运动 | `SimpleHarmonicModel`（新） |
+| 物理 · 高中 | 电磁感应与能量转化 | `InductionEnergyModel`（新） |
 | 生物 · 初中 | 种子的结构与萌发 | `SeedGerminationModel`（新） |
 | 生物 · 初中 | 血液与血液循环 | `BloodCirculationModel`（新） |
 | 生物 · 初中 | 食物链与能量流动 | `FoodChainModel`（新） |
@@ -194,10 +196,14 @@
 | 生物 · 初中 | 观察植物细胞 | `CellStructureModel`（复用） |
 | 生物 · 初中 | 肺泡与组织的气体交换 | `BloodGasModel`（复用） |
 | 生物 · 初中 | 生物的变异 | `ParamCalcModel` |
+| 生物 · 初中 | 神经系统的分级调节 | `HierarchyModel`（新） |
+| 生物 · 高中 | 内环境与稳态 | `HomeostasisModel`（新） |
 | 化学 · 初中 | 化学反应的基本类型 | `ReactionTypeModel`（新） |
 | 化学 · 初中 | 溶质质量分数的计算 | `ParamCalcModel` |
 | 化学 · 初中 | 中和反应 | `ParamCalcModel` |
 | 化学 · 初中 | 气体体积与压强的关系 | `ParamCalcModel` |
+| 化学 · 高中 | 元素周期律 | `PeriodicTrendModel`（新） |
+| 化学 · 高中 | 化学平衡常数 | `EquilibriumConstantModel`（新） |
 
-新增模型文件：`lib/engine/models/core_lab.dart`。
-新增内容目录：`lib/content/catalog_core.dart`、`lib/content/catalog_core2.dart`。
+新增模型文件：`lib/engine/models/core_lab.dart`、`lib/engine/models/core_lab2.dart`。
+新增内容目录：`lib/content/catalog_core.dart`、`catalog_core2.dart`、`catalog_core3.dart`。

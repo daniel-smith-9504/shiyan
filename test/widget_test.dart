@@ -15,6 +15,7 @@ import 'package:kaiwu_lab/engine/models/chemistry_extra.dart';
 import 'package:kaiwu_lab/engine/models/chemistry_more.dart';
 import 'package:kaiwu_lab/engine/models/chemistry_sim.dart';
 import 'package:kaiwu_lab/engine/models/core_lab.dart';
+import 'package:kaiwu_lab/engine/models/core_lab2.dart';
 import 'package:kaiwu_lab/engine/models/electricity.dart';
 import 'package:kaiwu_lab/engine/models/electricity_extra.dart';
 import 'package:kaiwu_lab/engine/models/electricity_more.dart';
@@ -668,6 +669,12 @@ void main() {
         FoodChainModel(),
         ReactionTypeModel(),
         ImmunityModel(),
+        SimpleHarmonicModel(),
+        InductionEnergyModel(),
+        PeriodicTrendModel(),
+        EquilibriumConstantModel(),
+        HomeostasisModel(),
+        HierarchyModel(),
       ];
       final recorder = PictureRecorder();
       final canvas = Canvas(recorder);

@@ -12,10 +12,10 @@
 | 项目 | 开物实验室 —— 完全免费的中学虚拟实验室（Flutter） |
 | 仓库 | `https://github.com/daniel-smith-9504/shiyan`（公开仓库，branch `main`） |
 | 本地路径 | `/workspace` |
-| 内容规模 | **217 个实验 / 741 个操作步骤 / 660 道题 / 27 个知识模块 / 15 个实验室 / 6 个学科** |
-| 学科分布 | 物理 77、化学 44、生物 42、数学 20、科技 18、科学 16 |
-| 学段分布 | 初中 120、高中 93、小学 4 |
-| 测试状态 | `flutter test` → **787 项全部通过** ✅ · `flutter analyze` 零问题 ✅ |
+| 内容规模 | **223 个实验 / 760 个操作步骤 / 684 道题 / 27 个知识模块 / 15 个实验室 / 6 个学科** |
+| 学科分布 | 物理 79、化学 46、生物 44、数学 20、科技 18、科学 16 |
+| 学段分布 | 初中 121、高中 98、小学 4 |
+| 测试状态 | `flutter test` → **805 项全部通过** ✅ · `flutter analyze` 零问题 ✅ |
 | 核心约束 | **所有功能永久免费，无付费点、无账号、无服务器**，数据全部存本地 |
 | **当前开发重心** | **只做初中 / 高中的物理、化学、生物**（用户 2026-12-04 明确） |
 
@@ -51,25 +51,30 @@
 
 执行口径：
 
-- **继续投入**的三科：物理（初中 53 / 高中 24）、化学（初中 23 / 高中 21）、生物（初中 18 / 高中 24）。
+- **继续投入**的三科：物理（初中 53 / 高中 26）、化学（初中 23 / 高中 23）、生物（初中 19 / 高中 25）。
 - **保留但不再扩充**：数学 20、科技 18、科学 16、小学 4 个。已交付的内容与测试全部保留，不删不改，后续不再新增。
 - 新增内容一律落在 `phy-*` / `chem-*` / `bio-*` 三个前缀下，且 `stage` 只能是 `junior` 或 `senior`。
 
-### 本轮新增内容（+14 个实验，202 → 217）
+### 本轮新增内容（+21 个实验，202 → 223）
 
-新建两个目录文件与一个模型文件：
+新建三个目录文件与两个模型文件：
 
 | 文件 | 内容 |
 | --- | --- |
 | `lib/engine/models/core_lab.dart`（新） | 7 个仿真模型：`SoundGenerateModel`、`EchoRangingModel`、`SeedGerminationModel`、`BloodCirculationModel`、`FoodChainModel`、`ReactionTypeModel`、`ImmunityModel` |
+| `lib/engine/models/core_lab2.dart`（新） | 6 个仿真模型：`SimpleHarmonicModel`、`InductionEnergyModel`、`PeriodicTrendModel`、`EquilibriumConstantModel`、`HomeostasisModel`、`HierarchyModel` |
 | `lib/content/catalog_core.dart`（新） | 8 个实验：声音的产生与传播、回声测距、种子的结构与萌发、血液与血液循环、食物链与能量流动、人体的三道防线、化学反应的基本类型、溶质质量分数的计算 |
 | `lib/content/catalog_core2.dart`（新） | 6 个实验：平面镜成像、凸透镜成像规律、观察植物细胞、肺泡与组织的气体交换、生物的变异、中和反应、气体体积与压强的关系 |
+| `lib/content/catalog_core3.dart`（新） | 6 个实验：简谐运动、电磁感应与能量转化、元素周期律、化学平衡常数、内环境与稳态、神经系统的分级调节 |
 
 内容补的是这些真实缺口（对照人教版目录逐条核对）：
 
 - **初中物理「声现象」原本只有 1 个实验**（八年级有整整一章）→ 补到 3 个。
-- **初中生物只有 11 个**，缺种子萌发、血液循环、食物链、免疫防线、气体交换、变异 → 补到 18 个。
+- **初中生物只有 11 个**，缺种子萌发、血液循环、食物链、免疫防线、气体交换、变异、神经分级调节 → 补到 19 个。
 - **初中化学缺反应类型判别、质量分数计算、中和反应 pH 计算、气体压强体积关系** → 补到 23 个。
+- **高中物理缺机械振动与电磁感应能量转化** → 补到 26 个。
+- **高中化学缺元素周期律与平衡常数** → 补到 23 个。
+- **高中生物缺内环境稳态** → 补到 25 个。
 
 ### 写新实验时的几个坑（都踩过了）
 
@@ -192,9 +197,9 @@ lib/
   - 有效数字处理 `f` / `sci` / `sigFigs` / `roundSig`
   - 线性拟合 `linearFit`、多元拟合 `multiFit`
   - `norm` / `clamp` / `rand`
-- **28 个仿真模型文件**，覆盖 6 个学科：
-  `mechanics` / `mechanics_extra` / `mechanics_more` / `newton_lab` / `physics_batch3` / `batch4_physics` / `optics` / `optics_extra` / `electricity` / `electricity_extra` / `electricity_more` / `thermal` / `chemistry_sim` / `chemistry_extra` / `chemistry_more` / `chemistry_batch3` / `batch4_chem_bio` / `bio_sim` / `bio_extra` / `bio_more` / `bio_tech_batch3` / `tech_extra` / `tech_more` / `misc` / `math_sim` / `science_lab` / `core_lab`
-- **通用模型抽象**（这是把 19 个原始模型扩展成 217 个实验的杠杆）：
+- **29 个仿真模型文件**，覆盖 6 个学科：
+  `mechanics` / `mechanics_extra` / `mechanics_more` / `newton_lab` / `physics_batch3` / `batch4_physics` / `optics` / `optics_extra` / `electricity` / `electricity_extra` / `electricity_more` / `thermal` / `chemistry_sim` / `chemistry_extra` / `chemistry_more` / `chemistry_batch3` / `batch4_chem_bio` / `bio_sim` / `bio_extra` / `bio_more` / `bio_tech_batch3` / `tech_extra` / `tech_more` / `misc` / `math_sim` / `science_lab` / `core_lab` / `core_lab2`
+- **通用模型抽象**（这是把 19 个原始模型扩展成 223 个实验的杠杆）：
   - `ParamCalcModel`：参数 → 公式 → 结果，支持 sweep 出曲线
   - `ReadingModel`：多次测量 → 平均值 / 偏差
   - `QualitativeModel`：定性现象卡片序列
@@ -203,9 +208,9 @@ lib/
 
 | 模块 | 页面 | 状态 |
 | --- | --- | --- |
-| 虚拟实验 | `experiment_page.dart` | ✅ 217 个实验全部有装置 + 分步引导 + 读数 |
+| 虚拟实验 | `experiment_page.dart` | ✅ 223 个实验全部有装置 + 分步引导 + 读数 |
 | DIY 实验室 | `diy_page.dart` | ✅ 器材库拼装，推导读数与公式，可保存自定义实验 |
-| 题库与考试 | `bank_page.dart` / `exam_page.dart` | ✅ 660 道题，支持组卷考试 |
+| 题库与考试 | `bank_page.dart` / `exam_page.dart` | ✅ 684 道题，支持组卷考试 |
 | 学习计划 | `plan_page.dart` | ✅ 按模块排期 |
 | 我的作业 | `homework_page.dart` | ✅ 本地组建 + 逐题作答 + 正确率统计 |
 | 实验室入口 | `labs_page.dart` | ✅ 15 个实验室，首页横滑直达 |
@@ -221,7 +226,7 @@ lib/
 
 #### 2.5 质量保障
 
-`flutter test` → **787 项全部通过**，`flutter analyze lib test` → **零问题**，覆盖：
+`flutter test` → **805 项全部通过**，`flutter analyze lib test` → **零问题**，覆盖：
 - 实验目录完整性、题目合法性
 - 每个仿真模型的物理/化学正确性（回归测试）
 - 数值工具与序列化往返
@@ -276,7 +281,7 @@ export FLUTTER_STORAGE_BASE_URL=https://storage.flutter-io.cn
 
 flutter pub get
 flutter analyze lib test    # ← 应为零问题
-flutter test               # ← 确认 787 项仍然全绿
+flutter test               # ← 确认 805 项仍然全绿
 ```
 
 > **⚠️ 沙箱会被重置。** 本会话已发生多次重置，`/opt/flutter` SDK、`/opt/android-sdk`、`~/.pub-cache` 都会消失，但 `/workspace` 保留。SDK 恢复方法见第 0.5 节「环境提醒」。
@@ -287,7 +292,7 @@ flutter test               # ← 确认 787 项仍然全绿
 > **范围限定：只做初高中物理 / 化学 / 生物。** 下面第 2、5 项已作废（不再扩充科学 / 科技）。
 
 1. **补跑 `flutter build apk --release`**（Web 已验证通过）
-2. **~~扩充科学学科~~ → 改为扩充初中生物 / 初中化学**（当前初中生物 18、初中化学 23）
+2. **~~扩充科学学科~~ → 改为扩充初中生物 / 初中化学**（当前初中生物 19、初中化学 23；高中生物 25、高中物理 26、高中化学 23）
 3. **视觉回归核对**（`flutter test tool/render_canvases.dart` 后看 PNG）
 4. **换应用图标与启动图**
 5. **~~复核科技学科定位~~**（已不在范围内）
@@ -335,7 +340,7 @@ git push origin main
 
 **已定（2026-12-04）：只做初高中的物理、化学、生物。** 科学 / 数学 / 科技 / 小学不再扩充。
 
-现状：217 个实验，物理 77、化学 44、生物 42，三科合计 163。
+现状：223 个实验，物理 79、化学 46、生物 44，三科合计 169。
 
 **若用户后续要调整方向，可选：**
 - 继续加深初中生物（人体的呼吸系统 / 泌尿系统 / 运动系统、绿色植物分类与繁殖）
@@ -416,7 +421,7 @@ export PUB_HOSTED_URL=https://pub.flutter-io.cn
 export FLUTTER_STORAGE_BASE_URL=https://storage.flutter-io.cn
 
 flutter analyze lib test                         # 静态检查（应为 0 issue）
-flutter test                                     # 787 项测试
+flutter test                                     # 805 项测试
 flutter test test/diy_test.dart                  # 单文件测试
 flutter run -d chrome                            # Web 运行
 flutter build web --release                      # Web 构建（已验证通过）
@@ -440,7 +445,7 @@ GitHub **公开仓库也不支持匿名写入**，必须有 token。本会话尝
 
 ## 8. 一句话总结
 
-> 工程主体已经完成：**217 个实验全部可交互、有分步引导、有配套题；15 个实验室入口对齐原版；我的作业 / 本地分享 / 帮助 / 首次引导全部落地；会员系统恒为免费；787 项测试全绿；analyze 零问题；代码已推送到 GitHub**。
+> 工程主体已经完成：**223 个实验全部可交互、有分步引导、有配套题；15 个实验室入口对齐原版；我的作业 / 本地分享 / 帮助 / 首次引导全部落地；会员系统恒为免费；805 项测试全绿；analyze 零问题；代码已推送到 GitHub**。
 > 内容方向已收窄为**只做初高中物理 / 化学 / 生物**（科学 / 数学 / 科技 / 小学保留现状不再扩充）。
 > 剩下的主要是：**跑一次 APK 构建 → 继续补初中生物与初中化学 → 换应用图标 → 视觉回归核对**。
 > "要不要加账号云同步"仍需要先问用户；"要不要接大模型"已按用户要求定为不接。

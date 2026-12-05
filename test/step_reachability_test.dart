@@ -1247,4 +1247,35 @@ final Map<String, List<List<Object>>> _scripts = {
     [_p('volume', 1.0)],
     [_p('temp', 100.0), _p('volume', 2.49)],
   ],
+  'phy-sr-shm': [
+    [_p('k', 20.0), _p('mass', 0.5)],
+    [_p('k', 10.0)],
+    [_p('amplitude', 15.0)],
+  ],
+  'phy-sr-induction-energy': [
+    [_p('turns', 100.0), _p('dPhi', 2.0), _p('speed', 1.0)],
+    [_p('turns', 300.0)],
+    [_p('resistance', 30.0)],
+  ],
+  'chem-sr-periodic': [
+    [_p('index', 0.0)],
+    [_p('index', 9.0)],
+    [_p('index', 15.0)],
+  ],
+  'chem-sr-equilibrium': [
+    [_p('temp', 100.0), _p('a', 1.0), _p('b', 1.0), _p('c', 0.5), _p('d', 0.5)],
+    [_p('c', 1.0)],
+    [_p('temp', 200.0)],
+  ],
+  'bio-sr-homeostasis': [
+    [_p('temp', 37.0), _p('glucose', 5.0), _p('insulin', 50.0)],
+    [_p('temp', 39.0)],
+    [_p('glucose', 8.0), _p('insulin', 80.0)],
+    [_p('glucose', 3.0), _p('insulin', 50.0)],
+  ],
+  'bio-jr-hierarchy': [
+    [_p('cortex', 1.0), _p('stimulus', 40.0)],
+    [_p('stimulus', 80.0)],
+    [_p('cortex', 0.0)],
+  ],
 };
