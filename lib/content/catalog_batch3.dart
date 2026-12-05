@@ -1,6 +1,7 @@
 import '../domain/models.dart';
 import '../engine/models/bio_tech_batch3.dart';
 import '../engine/models/chemistry_batch3.dart';
+import '../engine/models/core_lab2.dart';
 import '../engine/models/physics_batch3.dart';
 import 'builders.dart';
 
@@ -918,7 +919,7 @@ final List<Experiment> batch3Experiments = [
   ExperimentBuilder(
     id: 'chem-periodic',
     title: '元素周期律',
-    subtitle: '同周期元素的性质递变',
+    subtitle: '同周期同主族的性质递变',
     subject: Subject.chemistry,
     stage: GradeStage.senior,
     moduleId: 'chem-quant',
@@ -926,31 +927,35 @@ final List<Experiment> batch3Experiments = [
   )
       .forGrades([10, 11, 12])
       .duration(35)
-      .goal('知道原子半径、金属性的递变规律')
-      .goal('会用原子结构解释元素性质递变')
-      .apparatus('元素周期表')
-      .apparatus('钠与水的反应实验')
-      .apparatus('氯气')
-      .apparatus('镁条')
-      .model(PeriodicModel.new)
-      .step(StepBuilder('选择钠', '在列表中选择钠元素。')
-          .when('group', 0.0))
-      .step(StepBuilder('判断性质', '判断钠属于金属还是非金属。')
-          .whenText('nature', (t) => t.contains('活泼金属')))
-      .step(StepBuilder('切换到氯', '把元素切换为氯。')
-          .when('group', 2.0))
-      .step(StepBuilder('比较半径', '比较钠和氯的原子半径。')
-          .atMost('radius', 0.1))
-      .question(QuestionBuilder('同一周期从左到右，元素的金属性', QuestionType.singleChoice)
-          .choice(['逐渐减弱', '逐渐增强', '保持不变', '先增强后减弱'], [0],
-              why: '同周期从左到右核电荷数增大，原子核对最外层电子的吸引增强，失电子能力减弱。')
-          .knowledge('元素周期律'))
+      .goal('知道原子序数与元素在周期表中位置的关系')
+      .goal('掌握同周期元素性质递变规律')
+      .goal('掌握同主族元素性质递变规律')
+      .apparatus('元素周期表挂图')
+      .apparatus('元素卡片')
+      .apparatus('原子半径模型')
+      .model(PeriodicTrendModel.new)
+      .step(StepBuilder('选中氢', '把元素切到氢，读出它的周期、族与原子半径。')
+          .when('index', 0.0))
+      .step(StepBuilder('切到钠', '把元素切到钠，观察同主族元素原子半径的变化。')
+          .when('index', 9.0))
+      .step(StepBuilder('切到氯', '把元素切到氯，观察同周期从左到右的递变。')
+          .when('index', 15.0))
       .question(QuestionBuilder('同一周期从左到右，元素的原子半径', QuestionType.singleChoice)
-          .choice(['逐渐减小', '逐渐增大', '保持不变', '先减小后增大'], [0],
-              why: '电子层数相同而核电荷数增大，原子半径逐渐减小。')
+          .choice(['逐渐增大', '逐渐减小', '先增大后减小', '保持不变'], [1],
+              why: '同周期核电荷数依次增大，核对电子的吸引力增强，原子半径逐渐减小。')
           .knowledge('元素周期律'))
-      .question(QuestionBuilder('钠原子失去一个电子后形成的离子带正电。', QuestionType.trueFalse)
-          .judge(true, why: '钠原子最外层只有一个电子，失去后带一个单位正电荷。')
+      .question(QuestionBuilder('同一主族从上到下，元素的第一电离能', QuestionType.singleChoice)
+          .choice(['逐渐增大', '逐渐减小', '保持不变', '先减小后增大'], [1],
+              why: '同主族从上到下电子层数增多，原子半径增大，最外层电子更容易失去，第一电离能减小。')
+          .knowledge('元素周期律'))
+      .question(QuestionBuilder('钠原子与氢原子同主族，钠的原子半径比氢', QuestionType.singleChoice)
+          .choice(['大', '小', '相等', '无法判断'], [0],
+              why: '同主族从上到下电子层数增加，原子半径增大，所以钠的原子半径比氢大得多。')
+          .knowledge('元素周期律'))
+      .question(QuestionBuilder('氮、氧、氟的第一电离能比同周期的相邻元素明显偏高。', QuestionType.trueFalse)
+          .judge(true,
+              why: '氮的 2p 轨道处于半充满稳定状态，氧与氟的 2p 轨道为全充满状态，'
+                  '所以它们的第一电离能出现反常升高。')
           .knowledge('元素周期律'))
       .build(),
 

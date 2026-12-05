@@ -91,50 +91,6 @@ final List<Experiment> coreSubjectExperiments3 = [
           .knowledge('电磁感应'))
       .build(),
 
-  // ───────────────────── 高中化学：物质结构与性质 ─────────────────────
-  ExperimentBuilder(
-    id: 'chem-sr-periodic',
-    title: '元素周期律',
-    subtitle: '同周期同主族的性质递变',
-    subject: Subject.chemistry,
-    stage: GradeStage.senior,
-    moduleId: 'chem-quant',
-    kind: ExperimentKind.explore,
-  )
-      .forGrades([10, 11, 12])
-      .duration(35)
-      .goal('知道原子序数与元素在周期表中位置的关系')
-      .goal('掌握同周期元素性质递变规律')
-      .goal('掌握同主族元素性质递变规律')
-      .apparatus('元素周期表挂图')
-      .apparatus('元素卡片')
-      .apparatus('原子半径模型')
-      .model(PeriodicTrendModel.new)
-      .step(StepBuilder('选中氢', '把元素切到氢，读出它的周期、族与原子半径。')
-          .when('index', 0.0))
-      .step(StepBuilder('切到钠', '把元素切到钠，观察同主族元素原子半径的变化。')
-          .when('index', 9.0))
-      .step(StepBuilder('切到氯', '把元素切到氯，观察同周期从左到右的递变。')
-          .when('index', 15.0))
-      .question(QuestionBuilder('同一周期从左到右，元素的原子半径', QuestionType.singleChoice)
-          .choice(['逐渐增大', '逐渐减小', '先增大后减小', '保持不变'], [1],
-              why: '同周期核电荷数依次增大，核对电子的吸引力增强，原子半径逐渐减小。')
-          .knowledge('元素周期律'))
-      .question(QuestionBuilder('同一主族从上到下，元素的第一电离能', QuestionType.singleChoice)
-          .choice(['逐渐增大', '逐渐减小', '保持不变', '先减小后增大'], [1],
-              why: '同主族从上到下电子层数增多，原子半径增大，最外层电子更容易失去，第一电离能减小。')
-          .knowledge('元素周期律'))
-      .question(QuestionBuilder('钠原子与氢原子同主族，钠的原子半径比氢', QuestionType.singleChoice)
-          .choice(['大', '小', '相等', '无法判断'], [0],
-              why: '同主族从上到下电子层数增加，原子半径增大，所以钠的原子半径比氢大得多。')
-          .knowledge('元素周期律'))
-      .question(QuestionBuilder('氮、氧、氟的第一电离能比同周期的相邻元素明显偏高。', QuestionType.trueFalse)
-          .judge(true,
-              why: '氮的 2p 轨道处于半充满稳定状态，氧与氟的 2p 轨道为全充满状态，'
-                  '所以它们的第一电离能出现反常升高。')
-          .knowledge('元素周期律'))
-      .build(),
-
   // ───────────────────── 高中化学：化学反应原理 ─────────────────────
   ExperimentBuilder(
     id: 'chem-sr-equilibrium',
